@@ -1,0 +1,136 @@
+{
+  "model_name": "LogisticRegression(C=1.0)",
+  "model_version": "urbanpulse-nlp-v1",
+  "test_samples": 74,
+  "overall": {
+    "accuracy": 0.9595,
+    "macro_precision": 0.9683,
+    "macro_recall": 0.9512,
+    "macro_f1": 0.9582
+  },
+  "threshold_evaluation": {
+    "threshold": 0.45,
+    "accepted_count": 67,
+    "manual_fallback_count": 7,
+    "coverage": 0.9054,
+    "selective_accuracy": 0.9851
+  },
+  "labels": [
+    "Drainage Problem",
+    "Garbage Issue",
+    "Road Damage",
+    "Street Light Failure",
+    "Water Leakage"
+  ],
+  "confusion_matrix": [
+    [
+      6,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      14,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      21,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      17,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      13
+    ]
+  ],
+  "per_class_report": {
+    "Drainage Problem": {
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1-score": 0.9230769230769231,
+      "support": 7.0
+    },
+    "Garbage Issue": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 14.0
+    },
+    "Road Damage": {
+      "precision": 0.9130434782608695,
+      "recall": 0.9545454545454546,
+      "f1-score": 0.9333333333333333,
+      "support": 22.0
+    },
+    "Street Light Failure": {
+      "precision": 1.0,
+      "recall": 0.9444444444444444,
+      "f1-score": 0.9714285714285714,
+      "support": 18.0
+    },
+    "Water Leakage": {
+      "precision": 0.9285714285714286,
+      "recall": 1.0,
+      "f1-score": 0.9629629629629629,
+      "support": 13.0
+    },
+    "accuracy": 0.9594594594594594,
+    "macro avg": {
+      "precision": 0.9683229813664596,
+      "recall": 0.9512265512265513,
+      "f1-score": 0.9581603581603583,
+      "support": 74.0
+    },
+    "weighted avg": {
+      "precision": 0.9615997985563202,
+      "recall": 0.9594594594594594,
+      "f1-score": 0.9594473594473595,
+      "support": 74.0
+    }
+  },
+  "by_language": {
+    "english": {
+      "count": 38,
+      "accuracy": 0.9737,
+      "macro_f1": 0.7939
+    },
+    "tamil": {
+      "count": 30,
+      "accuracy": 0.9333,
+      "macro_f1": 0.9283
+    },
+    "tanglish": {
+      "count": 6,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  },
+  "by_provenance": {
+    "civicdex": {
+      "count": 36,
+      "accuracy": 0.9444,
+      "macro_f1": 0.9426
+    },
+    "nyc_311": {
+      "count": 38,
+      "accuracy": 0.9737,
+      "macro_f1": 0.7939
+    }
+  }
+}

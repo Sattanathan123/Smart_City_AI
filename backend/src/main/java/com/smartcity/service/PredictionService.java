@@ -10,6 +10,9 @@ import com.smartcity.repository.AlertRepository;
 import com.smartcity.repository.PredictionRepository;
 import com.smartcity.repository.ProjectRepository;
 import com.smartcity.util.ProjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +21,16 @@ import java.util.Objects;
 @Service
 public class PredictionService {
 
+    private static final Logger log = LoggerFactory.getLogger(PredictionService.class);
+
     private final ProjectRepository projectRepository;
     private final PredictionRepository predictionRepository;
     private final MlServiceClient mlServiceClient;
     private final AlertRepository alertRepository;
     private final EmailService emailService;
+
+    @Value("${app.notifications.admin-email:}")
+    private String adminAlertEmail;
 
     public PredictionService(ProjectRepository projectRepository,
                               PredictionRepository predictionRepository,
@@ -40,8 +48,29 @@ public class PredictionService {
     public ProjectResponse predict(ProjectRequest req) {
         Project project = projectRepository.save(Objects.requireNonNull(ProjectMapper.toEntity(req), "Project payload must not be null"));
 
-        MlServiceClient.ConflictResult conflictResult = mlServiceClient.predictConflict(req);
-        MlServiceClient.PriorityResult priorityResult = mlServiceClient.predictPriority(req);
+        MlServiceClient.ConflictResult conflictResult = mlServiceClient.predictConflict(
+                req,
+                project.getId(),
+                projectRepository.findAll()
+        );
+        MlServiceClient.PriorityResult priorityResult = mlServiceClient.predictPriority(
+                req,
+                conflictResult.getConflictProbability()
+        );
+        if (!Boolean.TRUE.equals(conflictResult.getUsingTrainedModel())
+                || !Boolean.TRUE.equals(priorityResult.getUsingTrainedModel())) {
+            log.warn("Prediction [projectId={}] used fallback (conflictSource={}, prioritySource={}, peersCompared={})",
+                    project.getId(),
+                    conflictResult.getPredictionSource(),
+                    priorityResult.getPredictionSource(),
+                    conflictResult.getComparedProjectsCount());
+        } else {
+            log.info("Prediction [projectId={}] completed with trained ML models (peersCompared={}, conflictProb={}, priority={})",
+                    project.getId(),
+                    conflictResult.getComparedProjectsCount(),
+                    conflictResult.getConflictProbability(),
+                    priorityResult.getPriorityPrediction());
+        }
 
         Prediction prediction = new Prediction();
         prediction.setProject(project);
@@ -62,12 +91,14 @@ public class PredictionService {
             alertRepository.save(alert);
 
             // Dispatch SMTP Email Notification asynchronously
-            emailService.sendAlertNotification(
-                "vbsattanathan@gmail.com",
-                alert.getTitle(),
-                alert.getTitle(),
-                alert.getDescription()
-            );
+            if (adminAlertEmail != null && !adminAlertEmail.isBlank()) {
+                emailService.sendAlertNotification(
+                    adminAlertEmail,
+                    alert.getTitle(),
+                    alert.getTitle(),
+                    alert.getDescription()
+                );
+            }
         } else if ("High".equalsIgnoreCase(priorityResult.getPriorityPrediction())) {
             Alert alert = new Alert();
             alert.setType("info");
@@ -77,12 +108,14 @@ public class PredictionService {
             alertRepository.save(alert);
 
             // Dispatch SMTP Email Notification asynchronously
-            emailService.sendAlertNotification(
-                "admin@smartcity.gov.in",
-                alert.getTitle(),
-                alert.getTitle(),
-                alert.getDescription()
-            );
+            if (adminAlertEmail != null && !adminAlertEmail.isBlank()) {
+                emailService.sendAlertNotification(
+                    adminAlertEmail,
+                    alert.getTitle(),
+                    alert.getTitle(),
+                    alert.getDescription()
+                );
+            }
         }
 
         return ProjectMapper.toResponse(project);

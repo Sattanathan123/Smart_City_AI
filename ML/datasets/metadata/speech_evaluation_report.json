@@ -1,0 +1,32 @@
+{
+  "speech_model": {
+    "speechModelLoaded": true,
+    "asrEngine": "faster-whisper-small",
+    "modelSize": "small",
+    "modelDir": "D:\\Desktop\\smart_city_ai\\ML\\models\\speech\\faster-whisper-small",
+    "supportedLanguages": [
+      "en",
+      "ta"
+    ],
+    "maxAudioBytes": 15728640,
+    "error": null
+  },
+  "tamil_evaluation": {
+    "subset": "Common Voice Tamil",
+    "language": "ta",
+    "status": "DATASET_NOT_AVAILABLE",
+    "evaluated_samples": 0,
+    "failed_transcriptions": 0,
+    "wer": null,
+    "reason": "No Common Voice test.tsv / validated.tsv + clips/ directory found under D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_tamil. Mozilla Data Collective requires authenticated manual browser download."
+  },
+  "south_asian_english_evaluation": {
+    "subset": "Common Voice South Asian English",
+    "language": "en",
+    "status": "DATASET_NOT_AVAILABLE",
+    "evaluated_samples": 0,
+    "failed_transcriptions": 0,
+    "wer": null,
+    "reason": "No Common Voice test.tsv / validated.tsv + clips/ directory found under D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_south_asian_english. Mozilla Data Collective requires authenticated manual browser download."
+  }
+}

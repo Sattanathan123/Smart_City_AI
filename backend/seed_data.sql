@@ -42,13 +42,13 @@ INSERT INTO predictions (project_id, conflict_probability, conflict_prediction, 
 (11, 0.6120, 'Conflict', 'High', NOW()),
 (12, 0.2450, 'No Conflict', 'Medium', NOW());
 
--- 4. Insert Complaints
+-- 4. Insert Complaints (mapped to Anita Desai's citizen account)
 INSERT INTO complaints (user_id, user_name, category, description, zone, image_url, status, progress, created_at) VALUES
-(1, 'Anita Desai', 'Water Leakage', 'Major pipeline leakage leaking onto main road causing traffic congestion.', 'Zone 5', NULL, 'IN_PROGRESS', 65, NOW()),
-(1, 'Anita Desai', 'Street Light Failure', 'Multiple streetlights non-functional near sector 4 park.', 'Zone 2', NULL, 'RESOLVED', 100, NOW()),
-(1, 'Anita Desai', 'Garbage Overflow', 'Uncollected waste bins causing foul smell near commercial market.', 'Zone 3', NULL, 'UNDER_REVIEW', 20, NOW()),
-(1, 'Anita Desai', 'Road Damage', 'Deep potholes causing vehicle damage near Zone 1 flyover exit.', 'Zone 1', NULL, 'SUBMITTED', 0, NOW()),
-(1, 'Anita Desai', 'Drainage Blockage', 'Heavy rainwater accumulation due to clogged storm drain.', 'Zone 7', NULL, 'RESOLVED', 100, NOW());
+((SELECT id FROM users WHERE email = 'citizen@gmail.com' LIMIT 1), 'Anita Desai', 'Water Leakage', 'Major pipeline leakage leaking onto main road causing traffic congestion.', 'Zone 5', NULL, 'IN_PROGRESS', 65, NOW()),
+((SELECT id FROM users WHERE email = 'citizen@gmail.com' LIMIT 1), 'Anita Desai', 'Street Light Failure', 'Multiple streetlights non-functional near sector 4 park.', 'Zone 2', NULL, 'RESOLVED', 100, NOW()),
+((SELECT id FROM users WHERE email = 'citizen@gmail.com' LIMIT 1), 'Anita Desai', 'Garbage Overflow', 'Uncollected waste bins causing foul smell near commercial market.', 'Zone 3', NULL, 'UNDER_REVIEW', 20, NOW()),
+((SELECT id FROM users WHERE email = 'citizen@gmail.com' LIMIT 1), 'Anita Desai', 'Road Damage', 'Deep potholes causing vehicle damage near Zone 1 flyover exit.', 'Zone 1', NULL, 'SUBMITTED', 0, NOW()),
+((SELECT id FROM users WHERE email = 'citizen@gmail.com' LIMIT 1), 'Anita Desai', 'Drainage Blockage', 'Heavy rainwater accumulation due to clogged storm drain.', 'Zone 7', NULL, 'RESOLVED', 100, NOW());
 
 -- 5. Insert Alerts
 INSERT INTO alerts (type, title, description, active, created_at) VALUES

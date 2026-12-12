@@ -34,7 +34,7 @@ public class User implements UserDetails {
     private String employeeId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "varchar(255)")
     private Role role;
 
     @CreationTimestamp

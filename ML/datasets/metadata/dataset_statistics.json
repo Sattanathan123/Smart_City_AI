@@ -1,0 +1,92 @@
+{
+  "civicdex": {
+    "raw_total_records": 1260,
+    "mapped_records_before_dedup": 770,
+    "empty_records_removed": 0,
+    "within_split_duplicates_removed": 377,
+    "cross_split_val_leak_removed": 2,
+    "cross_split_train_leak_removed": 7,
+    "final_clean_records": 384,
+    "unmapped_categories_excluded": {
+      "certificates": 142,
+      "electricity": 128,
+      "public_health": 98,
+      "transport": 82,
+      "welfare": 40
+    },
+    "split_counts": {
+      "train": 315,
+      "test": 36,
+      "val": 33
+    },
+    "category_counts": {
+      "Water Leakage": 89,
+      "Garbage Issue": 86,
+      "Road Damage": 79,
+      "Drainage Problem": 71,
+      "Street Light Failure": 59
+    },
+    "language_counts": {
+      "tamil": 286,
+      "tanglish": 50,
+      "english": 31,
+      "code_mixed": 17
+    },
+    "source_type_counts": {
+      "synthetic_realistic": 288,
+      "synthetic": 59,
+      "real": 37
+    }
+  },
+  "nyc_311": {
+    "raw_total_unique_records": 20000,
+    "mapped_unique_text_records": 366,
+    "sampled_records": 366,
+    "excluded_complaint_types": {
+      "Damaged Tree": 1831,
+      "Root/Sewer/Sidewalk Condition": 516,
+      "Highway Condition": 111
+    },
+    "split_counts": {
+      "train": 291,
+      "test": 38,
+      "val": 37
+    },
+    "category_counts": {
+      "Road Damage": 163,
+      "Street Light Failure": 109,
+      "Garbage Issue": 78,
+      "Water Leakage": 15,
+      "Drainage Problem": 1
+    }
+  },
+  "combined": {
+    "total_records": 750,
+    "train_records": 606,
+    "validation_records": 70,
+    "test_records": 74,
+    "category_distribution": {
+      "Road Damage": 242,
+      "Street Light Failure": 168,
+      "Garbage Issue": 164,
+      "Water Leakage": 104,
+      "Drainage Problem": 72
+    },
+    "language_distribution": {
+      "english": 397,
+      "tamil": 286,
+      "tanglish": 50,
+      "code_mixed": 17
+    },
+    "provenance_distribution": {
+      "civicdex": 384,
+      "nyc_311": 366
+    },
+    "source_type_distribution": {
+      "real_public_311": 366,
+      "synthetic_realistic": 288,
+      "synthetic": 59,
+      "real": 37
+    }
+  }
+}

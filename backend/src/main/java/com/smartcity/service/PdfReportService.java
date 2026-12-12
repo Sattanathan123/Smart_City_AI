@@ -169,10 +169,19 @@ public class PdfReportService {
             table.setWidthPercentage(100);
             table.setWidths(new float[]{50f, 50f});
 
+            long totalMedia = mediaVerificationRepository.count();
+            long authenticMedia = mediaVerificationRepository.findAll().stream()
+                    .filter(mv -> !"SUSPICIOUS".equalsIgnoreCase(mv.getVerificationStatus()))
+                    .count();
+            String authenticitySummary = totalMedia > 0
+                    ? String.format("%.1f%% Verified Authentic (%d/%d)", (authenticMedia * 100.0) / totalMedia, authenticMedia, totalMedia)
+                    : "No media verifications recorded yet";
+            long conflictCount = projectRepository.countConflictProjects();
+
             addTableCell(table, "Total Capital Projects", String.valueOf(projectRepository.count()), true);
             addTableCell(table, "Total Citizen Grievances", String.valueOf(complaintRepository.count()), false);
-            addTableCell(table, "AI Media Authenticity Index", "96.4% Verified Authentic", true);
-            addTableCell(table, "Spatial Corridor Conflicts", "6 High-Risk Overlaps Intercepted", false);
+            addTableCell(table, "AI Media Authenticity Index", authenticitySummary, true);
+            addTableCell(table, "Spatial Corridor Conflicts", conflictCount + " Project Overlaps Flagged", false);
 
             document.add(table);
 

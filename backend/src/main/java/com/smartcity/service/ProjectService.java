@@ -13,6 +13,9 @@ import com.smartcity.ml.MlServiceClient;
 import com.smartcity.repository.AlertRepository;
 import com.smartcity.repository.ProjectRepository;
 import com.smartcity.util.ProjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +30,8 @@ import com.smartcity.service.WeatherService;
 @Service
 public class ProjectService {
 
+    private static final Logger log = LoggerFactory.getLogger(ProjectService.class);
+
     private final ProjectRepository projectRepository;
     private final MlServiceClient mlServiceClient;
     private final AlertRepository alertRepository;
@@ -35,6 +40,21 @@ public class ProjectService {
     private final ProjectWeatherRiskRepository weatherRiskRepository;
     private final NotificationService notificationService;
     private final AuditLogService auditLogService;
+
+    @Value("${app.notifications.admin-email:}")
+    private String adminAlertEmail;
+
+    private void validateCoordinates(Double latitude, Double longitude) {
+        if ((latitude == null) != (longitude == null)) {
+            throw new BadRequestException("Latitude and longitude must be provided together.");
+        }
+        if (latitude != null && (latitude < -90.0 || latitude > 90.0)) {
+            throw new BadRequestException("Latitude must be between -90 and 90.");
+        }
+        if (longitude != null && (longitude < -180.0 || longitude > 180.0)) {
+            throw new BadRequestException("Longitude must be between -180 and 180.");
+        }
+    }
 
     public ProjectService(ProjectRepository projectRepository,
                           MlServiceClient mlServiceClient,
@@ -87,6 +107,7 @@ public class ProjectService {
 
     @Transactional
     public ProjectResponse create(ProjectRequest req, User currentUser) {
+        validateCoordinates(req.getLatitude(), req.getLongitude());
         Project p = ProjectMapper.toEntity(req);
         p.setStatus("DRAFT");
         p.setCreatedBy(currentUser != null ? currentUser.getEmail() : "SYSTEM");
@@ -119,6 +140,7 @@ public class ProjectService {
 
     @Transactional
     public ProjectResponse update(Long id, ProjectRequest req, User currentUser) {
+        validateCoordinates(req.getLatitude(), req.getLongitude());
         Project existing = findOrThrow(id);
         // Officer can only update their own department projects
         if (currentUser != null && currentUser.getRole() == Role.DEPARTMENT_OFFICER
@@ -132,6 +154,15 @@ public class ProjectService {
         updated.setCreatedBy(existing.getCreatedBy());
         updated.setSanctionedBy(existing.getSanctionedBy());
         updated.setSanctionRemark(existing.getSanctionRemark());
+        if (currentUser != null && currentUser.getRole() == Role.DEPARTMENT_OFFICER) {
+            updated.setDepartment(existing.getDepartment());
+            String reqStatus = req.getStatus() != null ? req.getStatus().toUpperCase() : existing.getStatus();
+            if ("PENDING_APPROVAL".equals(reqStatus) || "DRAFT".equals(reqStatus)) {
+                updated.setStatus(reqStatus);
+            } else {
+                updated.setStatus(existing.getStatus());
+            }
+        }
 
         // Re-run dynamic AI detection on updated parameters
         Prediction prediction = existing.getPrediction();
@@ -139,8 +170,16 @@ public class ProjectService {
             prediction = new Prediction();
             prediction.setProject(updated);
         }
-        MlServiceClient.ConflictResult conflict = mlServiceClient.predictConflict(req);
-        MlServiceClient.PriorityResult priority = mlServiceClient.predictPriority(req);
+        MlServiceClient.ConflictResult conflict = mlServiceClient.predictConflict(
+                req,
+                existing.getId(),
+                projectRepository.findAll()
+        );
+        MlServiceClient.PriorityResult priority = mlServiceClient.predictPriority(
+                req,
+                conflict.getConflictProbability()
+        );
+        logPredictionExecution("update", updated.getId(), conflict, priority);
 
         prediction.setConflictPrediction(conflict.getConflictPrediction());
         prediction.setConflictProbability(conflict.getConflictProbability());
@@ -153,8 +192,16 @@ public class ProjectService {
     }
 
     private Prediction generatePrediction(Project project, ProjectRequest req) {
-        MlServiceClient.ConflictResult conflict = mlServiceClient.predictConflict(req);
-        MlServiceClient.PriorityResult priority = mlServiceClient.predictPriority(req);
+        MlServiceClient.ConflictResult conflict = mlServiceClient.predictConflict(
+                req,
+                project.getId(),
+                projectRepository.findAll()
+        );
+        MlServiceClient.PriorityResult priority = mlServiceClient.predictPriority(
+                req,
+                conflict.getConflictProbability()
+        );
+        logPredictionExecution("create", project.getId(), conflict, priority);
 
         Prediction prediction = new Prediction();
         prediction.setProject(project);
@@ -168,6 +215,27 @@ public class ProjectService {
         return prediction;
     }
 
+    private void logPredictionExecution(String operation,
+                                        Long projectId,
+                                        MlServiceClient.ConflictResult conflict,
+                                        MlServiceClient.PriorityResult priority) {
+        if (!Boolean.TRUE.equals(conflict.getUsingTrainedModel()) || !Boolean.TRUE.equals(priority.getUsingTrainedModel())) {
+            log.warn("Project {} prediction [projectId={}] used fallback (conflictSource={}, prioritySource={}, peersCompared={})",
+                    operation,
+                    projectId,
+                    conflict.getPredictionSource(),
+                    priority.getPredictionSource(),
+                    conflict.getComparedProjectsCount());
+        } else {
+            log.info("Project {} prediction [projectId={}] completed with trained ML models (peersCompared={}, conflictProb={}, priority={})",
+                    operation,
+                    projectId,
+                    conflict.getComparedProjectsCount(),
+                    conflict.getConflictProbability(),
+                    priority.getPriorityPrediction());
+        }
+    }
+
     private void checkAndTriggerAlert(Project project, MlServiceClient.ConflictResult conflict, MlServiceClient.PriorityResult priority) {
         if (alertRepository == null) return;
         if ("Conflict".equalsIgnoreCase(conflict.getConflictPrediction()) || (conflict.getConflictProbability() != null && conflict.getConflictProbability() >= 0.5)) {
@@ -179,12 +247,14 @@ public class ProjectService {
             alert.setActive(true);
             alertRepository.save(alert);
 
-            emailService.sendAlertNotification(
-                "vbsattanathan@gmail.com",
-                alert.getTitle(),
-                alert.getTitle(),
-                alert.getDescription()
-            );
+            if (adminAlertEmail != null && !adminAlertEmail.isBlank()) {
+                emailService.sendAlertNotification(
+                    adminAlertEmail,
+                    alert.getTitle(),
+                    alert.getTitle(),
+                    alert.getDescription()
+                );
+            }
         } else if ("High".equalsIgnoreCase(priority.getPriorityPrediction())) {
             Alert alert = new Alert();
             alert.setType("info");
@@ -193,12 +263,14 @@ public class ProjectService {
             alert.setActive(true);
             alertRepository.save(alert);
 
-            emailService.sendAlertNotification(
-                "vbsattanathan@gmail.com",
-                alert.getTitle(),
-                alert.getTitle(),
-                alert.getDescription()
-            );
+            if (adminAlertEmail != null && !adminAlertEmail.isBlank()) {
+                emailService.sendAlertNotification(
+                    adminAlertEmail,
+                    alert.getTitle(),
+                    alert.getTitle(),
+                    alert.getDescription()
+                );
+            }
         }
     }
 
@@ -264,15 +336,20 @@ public class ProjectService {
             );
         } catch (Exception ignored) {}
 
-        emailService.sendAlertNotification(
-            "vbsattanathan@gmail.com",
-            "Project Decision Update: " + saved.getProjectName(),
-            "Project Status Changed to " + newStatus,
-            "Project '" + saved.getProjectName() + "' (" + saved.getZone() + ") has been " + newStatus + " by " + sanctionedBy + ". Remark: " + (remark != null ? remark : "N/A")
-        );
+        String officerEmail = saved.getCreatedBy() != null && saved.getCreatedBy().contains("@")
+                ? saved.getCreatedBy()
+                : adminAlertEmail;
+        if (officerEmail != null && !officerEmail.isBlank()) {
+            emailService.sendAlertNotification(
+                officerEmail,
+                "Project Decision Update: " + saved.getProjectName(),
+                "Project Status Changed to " + newStatus,
+                "Project '" + saved.getProjectName() + "' (" + saved.getZone() + ") has been " + newStatus + " by " + sanctionedBy + ". Remark: " + (remark != null ? remark : "N/A")
+            );
+        }
 
         notificationService.sendNotification(
-            "OFFICER",
+            Role.DEPARTMENT_OFFICER.name(),
             null,
             "Project " + newStatus + ": " + saved.getProjectName(),
             "Project '" + saved.getProjectName() + "' in " + saved.getZone() + " status updated to " + newStatus + " by Admin (" + (sanctionedBy != null ? sanctionedBy : "Admin") + "). Remark: " + (remark != null ? remark : "None"),

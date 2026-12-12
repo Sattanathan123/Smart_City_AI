@@ -2,6 +2,8 @@ package com.smartcity.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 
 public class ProjectRequest {
 
@@ -11,6 +13,12 @@ public class ProjectRequest {
     private String department;
     private String projectType;
     private String zone;
+    @DecimalMin("-90.0")
+    @DecimalMax("90.0")
+    private Double latitude;
+    @DecimalMin("-180.0")
+    @DecimalMax("180.0")
+    private Double longitude;
 
     @NotNull
     private Double budgetLakhs;
@@ -40,6 +48,10 @@ public class ProjectRequest {
 
     public String getZone() { return zone; }
     public void setZone(String zone) { this.zone = zone; }
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public Double getBudgetLakhs() { return budgetLakhs; }
     public void setBudgetLakhs(Double budgetLakhs) { this.budgetLakhs = budgetLakhs; }

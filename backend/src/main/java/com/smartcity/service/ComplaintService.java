@@ -53,40 +53,66 @@ public class ComplaintService {
         this.fileStorageLocation = fileStorageLocation;
     }
 
-    private String determineOfficer(String category, String zone) {
+    private User findMatchingOfficer(String category) {
         String catLower = category != null ? category.toLowerCase() : "";
-        String z = zone != null ? zone : "Zone 1";
-
         List<User> officers = userRepository.findByRole(Role.DEPARTMENT_OFFICER);
         if (officers != null && !officers.isEmpty()) {
             for (User u : officers) {
                 String dLower = u.getDepartment() != null ? u.getDepartment().toLowerCase() : "";
                 if (catLower.contains("road") && dLower.contains("road")) {
-                    return u.getName() + " (" + u.getDepartment() + " Officer, " + z + ")";
+                    return u;
                 } else if ((catLower.contains("light") || catLower.contains("electric")) && dLower.contains("electric")) {
-                    return u.getName() + " (" + u.getDepartment() + " Officer, " + z + ")";
+                    return u;
                 } else if ((catLower.contains("water") || catLower.contains("pipe") || catLower.contains("drain")) && dLower.contains("water")) {
-                    return u.getName() + " (" + u.getDepartment() + " Officer, " + z + ")";
+                    return u;
+                } else if ((catLower.contains("garbage") || catLower.contains("waste") || catLower.contains("sanit")) && (dLower.contains("waste") || dLower.contains("sanit") || dLower.contains("park"))) {
+                    return u;
                 }
             }
             int idx = Math.abs(category != null ? category.hashCode() : 0) % officers.size();
-            User picked = officers.get(idx);
-            return picked.getName() + " (" + picked.getDepartment() + " Officer, " + z + ")";
+            return officers.get(idx);
         }
+        return null;
+    }
 
+    private String formatOfficerDisplay(User officer, String zone) {
+        String z = zone != null ? zone : "Zone 1";
+        if (officer != null) {
+            return officer.getName() + " (" + officer.getDepartment() + " Officer, " + z + ")";
+        }
         return "Department Executive Officer (" + z + ")";
     }
 
+    private String determineOfficer(String category, String zone) {
+        return formatOfficerDisplay(findMatchingOfficer(category), zone);
+    }
+
+    private void validateCoordinates(Double latitude, Double longitude) {
+        if ((latitude == null) != (longitude == null)) {
+            throw new IllegalArgumentException("Latitude and longitude must be provided together.");
+        }
+        if (latitude != null && (latitude < -90.0 || latitude > 90.0)) {
+            throw new IllegalArgumentException("Latitude must be between -90 and 90.");
+        }
+        if (longitude != null && (longitude < -180.0 || longitude > 180.0)) {
+            throw new IllegalArgumentException("Longitude must be between -180 and 180.");
+        }
+    }
+
     public ComplaintResponse create(ComplaintRequest req) {
+        validateCoordinates(req.getLatitude(), req.getLongitude());
+        boolean hasAudio = req.getAudio() != null && !req.getAudio().isEmpty();
         boolean hasMedia = (req.getImage() != null && !req.getImage().isEmpty()) ||
                            (req.getVideo() != null && !req.getVideo().isEmpty()) ||
                            (req.getMedia() != null && !req.getMedia().isEmpty()) ||
-                           (req.getImageUrl() != null && !req.getImageUrl().trim().isEmpty());
+                           (req.getImageUrl() != null && !req.getImageUrl().trim().isEmpty()) ||
+                           hasAudio;
         if (!hasMedia) {
-            throw new IllegalArgumentException("Evidence media (image or video) is mandatory for complaint registration.");
+            throw new IllegalArgumentException("Evidence media (image, video, or voice audio) is mandatory for complaint registration.");
         }
 
-        String assignedOfficerName = determineOfficer(req.getCategory(), req.getZone());
+        User assignedOfficerUser = findMatchingOfficer(req.getCategory());
+        String assignedOfficerName = formatOfficerDisplay(assignedOfficerUser, req.getZone());
 
         Complaint c = new Complaint();
         c.setUserId(req.getUserId());
@@ -96,6 +122,8 @@ public class ComplaintService {
         c.setZone(req.getZone());
         c.setAddress(req.getAddress());
         c.setPhone(req.getPhone());
+        c.setLatitude(req.getLatitude());
+        c.setLongitude(req.getLongitude());
         c.setAssignedOfficer(assignedOfficerName);
 
         String uploadedFilename = null;
@@ -122,6 +150,29 @@ public class ComplaintService {
                 c.setImageUrl(uploadedFilename);
             } catch (IOException ex) {
                 throw new RuntimeException("Could not store file " + uploadedFilename + ". Please try again!", ex);
+            }
+        } else if (hasAudio) {
+            String rawAudioName = req.getAudio().getOriginalFilename() != null ? req.getAudio().getOriginalFilename() : "voice_recording.webm";
+            String cleanAudioName = StringUtils.cleanPath(rawAudioName);
+            int dotIdx = cleanAudioName.lastIndexOf('.');
+            String audioExt = dotIdx > 0 ? cleanAudioName.substring(dotIdx).toLowerCase() : ".webm";
+            if (!java.util.Set.of(".wav", ".webm", ".ogg", ".mp3", ".m4a").contains(audioExt)) {
+                throw new IllegalArgumentException("Unsupported voice audio format: " + audioExt);
+            }
+            if (req.getAudio().getSize() > 15L * 1024 * 1024) {
+                throw new IllegalArgumentException("Voice audio file exceeds 15 MB limit.");
+            }
+            try {
+                Path voiceDir = this.fileStorageLocation.resolve("voice").normalize();
+                Files.createDirectories(voiceDir);
+                String controlledAudioName = "voice_" + UUID.randomUUID() + audioExt;
+                Path targetAudioPath = voiceDir.resolve(controlledAudioName).normalize();
+                if (!targetAudioPath.startsWith(voiceDir)) {
+                    throw new IllegalArgumentException("Invalid audio storage path.");
+                }
+                Files.copy(req.getAudio().getInputStream(), targetAudioPath);
+            } catch (IOException ex) {
+                throw new RuntimeException("Could not securely store voice recording.", ex);
             }
         } else {
             c.setImageUrl(req.getImageUrl());
@@ -150,42 +201,50 @@ public class ComplaintService {
             }
         }
 
-        // 1. Send Tracking Email to Citizen with Assigned Officer Name
-        String citizenEmail = "vbsattanathan@gmail.com";
-        emailService.sendComplaintTrackingEmail(
-            citizenEmail,
-            saved.getId(),
-            saved.getCategory(),
-            saved.getZone(),
-            saved.getDescription(),
-            assignedOfficerName
-        );
+        // 1. Send Tracking Email to Citizen (when user email is available)
+        String citizenEmail = saved.getUserId() != null
+                ? userRepository.findById(saved.getUserId()).map(User::getEmail).orElse(null)
+                : null;
+        if (citizenEmail != null && !citizenEmail.isBlank()) {
+            emailService.sendComplaintTrackingEmail(
+                citizenEmail,
+                saved.getId(),
+                saved.getCategory(),
+                saved.getZone(),
+                saved.getDescription(),
+                assignedOfficerName
+            );
+        }
 
-        // 2. Send Urgent Dispatch Email to Department Officer
-        emailService.sendOfficerNotificationEmail(
-            "vbsattanathan@gmail.com",
-            assignedOfficerName,
-            saved.getId(),
-            saved.getCategory(),
-            saved.getZone(),
-            "HIGH",
-            saved.getDescription()
-        );
+        // 2. Send Urgent Dispatch Email to Department Officer (when officer email is available)
+        if (assignedOfficerUser != null && assignedOfficerUser.getEmail() != null && !assignedOfficerUser.getEmail().isBlank()) {
+            emailService.sendOfficerNotificationEmail(
+                assignedOfficerUser.getEmail(),
+                assignedOfficerName,
+                saved.getId(),
+                saved.getCategory(),
+                saved.getZone(),
+                "HIGH",
+                saved.getDescription()
+            );
+        }
 
-        // 3. Broadcast Real-Time WebSocket Notifications with Action Details
+        // 3. Broadcast Real-Time WebSocket Notifications with Standardized DEPARTMENT_OFFICER Role
         notificationService.sendNotification(
-            "OFFICER",
-            null,
+            Role.DEPARTMENT_OFFICER.name(),
+            assignedOfficerUser != null ? assignedOfficerUser.getId() : null,
             "New Grievance Assigned (#" + saved.getId() + ")",
             saved.getCategory() + " issue in " + saved.getZone() + " assigned to " + assignedOfficerName + " for field action.",
-            "COMPLAINT"
+            "COMPLAINT",
+            false
         );
         notificationService.sendNotification(
-            "CITIZEN",
+            Role.CITIZEN.name(),
             saved.getUserId(),
             "Grievance Assigned to Officer (#" + saved.getId() + ")",
             "Your " + saved.getCategory() + " grievance (#" + saved.getId() + ") in " + saved.getZone() + " has been assigned to " + assignedOfficerName + ". Field inspection & resolution action will be taken within 48 hours.",
-            "COMPLAINT"
+            "COMPLAINT",
+            false
         );
 
         // 4. Record System Audit Log
@@ -222,19 +281,25 @@ public class ComplaintService {
 
         String officer = saved.getAssignedOfficer() != null ? saved.getAssignedOfficer() : determineOfficer(saved.getCategory(), saved.getZone());
 
-        emailService.sendAlertNotification(
-            "vbsattanathan@gmail.com",
-            "Officer Action Taken: Complaint Progress Update #" + saved.getId() + " - " + status,
-            "Officer (" + officer + ") updated status to " + status + " (" + progress + "%)",
-            "Complaint #" + saved.getId() + " (" + saved.getCategory() + " in " + saved.getZone() + ") updated to " + status + " with " + progress + "% progress by " + officer
-        );
+        String citizenEmail = saved.getUserId() != null
+                ? userRepository.findById(saved.getUserId()).map(User::getEmail).orElse(null)
+                : null;
+        if (citizenEmail != null && !citizenEmail.isBlank()) {
+            emailService.sendAlertNotification(
+                citizenEmail,
+                "Officer Action Taken: Complaint Progress Update #" + saved.getId() + " - " + status,
+                "Officer (" + officer + ") updated status to " + status + " (" + progress + "%)",
+                "Complaint #" + saved.getId() + " (" + saved.getCategory() + " in " + saved.getZone() + ") updated to " + status + " with " + progress + "% progress by " + officer
+            );
+        }
 
         notificationService.sendNotification(
-            "CITIZEN",
+            Role.CITIZEN.name(),
             saved.getUserId(),
             "Officer Action Taken on Complaint #" + saved.getId(),
             "Department Officer (" + officer + ") updated your grievance status to " + status + " (" + progress + "% complete). Field action initiated.",
-            "COMPLAINT"
+            "COMPLAINT",
+            false
         );
 
         auditLogService.logAction(
@@ -260,6 +325,7 @@ public class ComplaintService {
         return new ComplaintResponse(c.getId(), c.getUserId(), c.getUserName(),
                 c.getCategory(), c.getDescription(), c.getZone(),
                 c.getImageUrl(), c.getStatus(), c.getProgress(), c.getCreatedAt(),
-                mediaType, score, status, reason, officer, c.getAddress(), c.getPhone());
+                mediaType, score, status, reason, officer, c.getAddress(), c.getPhone(),
+                c.getLatitude(), c.getLongitude());
     }
 }

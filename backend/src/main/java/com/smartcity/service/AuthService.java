@@ -9,6 +9,7 @@ import com.smartcity.exception.BadRequestException;
 import com.smartcity.exception.ResourceNotFoundException;
 import com.smartcity.repository.UserRepository;
 import com.smartcity.security.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,17 +20,25 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final EmailService emailService;
+    private final NotificationService notificationService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, EmailService emailService) {
+    @Autowired
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, EmailService emailService, NotificationService notificationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.emailService = emailService;
+        this.notificationService = notificationService;
+    }
+
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, EmailService emailService) {
+        this(userRepository, passwordEncoder, jwtUtil, emailService, null);
     }
 
     public AuthResponse register(RegisterRequest req) {
-        if (userRepository.existsByEmail(req.getEmail())) {
-            throw new BadRequestException("Email already registered: " + req.getEmail());
+        String normalizedEmail = req.getEmail() != null ? req.getEmail().trim() : "";
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new BadRequestException("Email already registered: " + normalizedEmail);
         }
 
         Role targetRole = Role.fromValue(req.getRole());
@@ -40,8 +49,8 @@ public class AuthService {
         }
 
         User user = new User();
-        user.setName(req.getName());
-        user.setEmail(req.getEmail());
+        user.setName(req.getName() != null ? req.getName().trim() : "");
+        user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setDepartment(req.getDepartment());
         user.setEmployeeId(req.getEmployeeId());
@@ -49,8 +58,18 @@ public class AuthService {
         user.setRole(targetRole);
         User saved = userRepository.save(user);
 
-        // Send Welcome SMTP Email to the newly registered user
+        // Send immediate Welcome / Membership Confirmation SMTP Email & In-App Notification
         emailService.sendWelcomeEmail(saved.getEmail(), saved.getName(), saved.getRole().name(), saved.getEmployeeId());
+        if (notificationService != null) {
+            notificationService.sendNotification(
+                saved.getRole().name(),
+                saved.getId(),
+                "Welcome to UrbanPulse - Membership Confirmed",
+                "Congratulations " + saved.getName() + "! You have successfully become a member of UrbanPulse. All notifications will be delivered to your registered email (" + saved.getEmail() + ").",
+                "ACCOUNT",
+                false
+            );
+        }
 
         String token = jwtUtil.generateToken(saved, saved.getRole().name());
         return new AuthResponse(saved.getId(), saved.getName(), saved.getEmail(),
@@ -58,8 +77,9 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest req) {
-        User user = userRepository.findByEmail(req.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + req.getEmail()));
+        String normalizedEmail = req.getEmail() != null ? req.getEmail().trim() : "";
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + normalizedEmail));
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
             throw new BadRequestException("Invalid credentials");
         }

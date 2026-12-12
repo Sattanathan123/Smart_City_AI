@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-12-08T05:12:33.399401+00:00",
+  "civicdex": {
+    "name": "JadeSamLee/civicdex",
+    "source_url": "https://huggingface.co/datasets/JadeSamLee/civicdex",
+    "status": "DOWNLOADED",
+    "splits": {
+      "train": {
+        "file": "D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\civicdex\\train.csv",
+        "rows": 1260,
+        "bytes": 408311,
+        "columns": [
+          "request_id",
+          "raw_text",
+          "normalized_text",
+          "english_gloss",
+          "language_type",
+          "intent",
+          "category",
+          "department",
+          "urgency",
+          "severity",
+          "locality",
+          "district",
+          "source_type",
+          "split"
+        ]
+      }
+    },
+    "downloaded_at": "2026-12-08T05:12:33.399401+00:00",
+    "license": "See Hugging Face dataset card (JadeSamLee/civicdex)",
+    "version": "0.0.0",
+    "total_rows": 1260,
+    "total_bytes": 408311,
+    "columns": [
+      "request_id",
+      "raw_text",
+      "normalized_text",
+      "english_gloss",
+      "language_type",
+      "intent",
+      "category",
+      "department",
+      "urgency",
+      "severity",
+      "locality",
+      "district",
+      "source_type",
+      "split"
+    ]
+  },
+  "common_voice_tamil": {
+    "name": "Common Voice Tamil",
+    "source_url": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
+    "target_dir": "D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_tamil",
+    "checked_at": "2026-12-08T05:12:39.180223+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "status": "REQUIRES_MANUAL_AUTH_OR_DOWNLOAD",
+    "error": "Mozilla Data Collective hosts Common Voice tar.gz archives via browser download / signed token consent. Automated unauthenticated scripted download is not supported without a Mozilla Data Collective session.",
+    "manual_steps": [
+      "1. Open https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf in your browser and accept Mozilla Common Voice dataset terms.",
+      "2. Download the archive (.tar.gz) and extract its contents (tsv + clips/) into: D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_tamil",
+      "3. Re-run ML/scripts/evaluate_speech_recognition.py to compute Tamil & South Asian English WER."
+    ]
+  },
+  "common_voice_south_asian_english": {
+    "name": "Common Voice South Asian English",
+    "source_url": "https://mozilladatacollective.com/datasets?q=Common+Voice+Corpus",
+    "target_dir": "D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_south_asian_english",
+    "checked_at": "2026-12-08T05:12:40.508551+00:00",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "status": "REQUIRES_MANUAL_AUTH_OR_DOWNLOAD",
+    "error": "Mozilla Data Collective hosts Common Voice tar.gz archives via browser download / signed token consent. Automated unauthenticated scripted download is not supported without a Mozilla Data Collective session.",
+    "manual_steps": [
+      "1. Open https://mozilladatacollective.com/datasets?q=Common+Voice+Corpus in your browser and accept Mozilla Common Voice dataset terms.",
+      "2. Download the archive (.tar.gz) and extract its contents (tsv + clips/) into: D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_south_asian_english",
+      "3. Re-run ML/scripts/evaluate_speech_recognition.py to compute Tamil & South Asian English WER."
+    ]
+  },
+  "nyc_311": {
+    "name": "NYC 311 Service Requests (2020-Present Filtered Sample)",
+    "source_url": "https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9",
+    "status": "DOWNLOADED",
+    "downloaded_at": "2026-12-08T05:12:41.516637+00:00",
+    "file": "D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\nyc_311\\nyc_311_sample.csv",
+    "rows": 20000,
+    "bytes": 2809183,
+    "columns": [
+      "unique_key",
+      "created_date",
+      "agency",
+      "agency_name",
+      "complaint_type",
+      "descriptor",
+      "incident_zip",
+      "borough",
+      "status"
+    ],
+    "license": "NYC Open Data Terms of Use (Public)",
+    "version": "erm2-nwe9-socrata-sample"
+  },
+  "nyc_311_sewer_water": {
+    "name": "NYC 311 Sewer & Water System Sample",
+    "source_url": "https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9",
+    "status": "FAILED",
+    "downloaded_at": "2026-12-08T05:13:01.681190+00:00",
+    "error": "The read operation timed out"
+  },
+  "whisper_model": {
+    "name": "Systran/faster-whisper-small",
+    "source_url": "https://huggingface.co/Systran/faster-whisper-small",
+    "target_dir": "D:\\Desktop\\smart_city_ai\\ML\\models\\speech\\faster-whisper-small",
+    "status": "FAILED",
+    "downloaded_at": "2026-12-08T05:14:02.657770+00:00",
+    "error": "[WinError 4551] An Application Control policy has blocked this file"
+  }
+}

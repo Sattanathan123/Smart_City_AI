@@ -44,7 +44,7 @@ export function DashboardShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [user, setUser] = useState<{ name?: string; department?: string; role?: string }>({});
+  const [user, setUser] = useState<{ id?: number; name?: string; department?: string; role?: string }>({});
   const { t, tText } = useLanguage();
 
   const isAdmin = user.role?.toUpperCase() === "ADMIN";
@@ -245,7 +245,10 @@ export function DashboardShell({
                 className="h-8 pl-8 text-xs bg-[#F8FAFC] border-[#E5E7EB] text-[#111827]"
               />
             </div>
-            <NotificationBell role={user.role ?? "ADMIN"} />
+            <NotificationBell
+              role={user.role?.toUpperCase() === "OFFICER" ? "DEPARTMENT_OFFICER" : (user.role ?? "ADMIN")}
+              userId={user.id}
+            />
           </div>
         </header>
 

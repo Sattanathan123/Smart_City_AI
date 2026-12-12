@@ -54,6 +54,8 @@ const defaultForm = (): ProjectPayload => ({
   resourceRequirement: 5,
   contractorAvailability: 5,
   status: "DRAFT",
+  latitude: null,
+  longitude: null,
 });
 
 function ProjectsPage() {
@@ -61,6 +63,7 @@ function ProjectsPage() {
   const [selected, setSelected] = useState<ProjectData | null>(null);
   const [form, setForm] = useState<ProjectPayload>(defaultForm());
   const [isNew, setIsNew] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("ALL");
@@ -105,13 +108,28 @@ function ProjectsPage() {
       toast.error("Project name is required");
       return;
     }
+    if ((form.latitude == null) !== (form.longitude == null)) {
+      toast.error("Provide both latitude and longitude, or leave both blank");
+      return;
+    }
+    if (form.latitude != null && (form.latitude < -90 || form.latitude > 90)) {
+      toast.error("Latitude must be between -90 and 90");
+      return;
+    }
+    if (form.longitude != null && (form.longitude < -180 || form.longitude > 180)) {
+      toast.error("Longitude must be between -180 and 180");
+      return;
+    }
     setSaving(true);
     try {
-      const created = await projectsApi.create({ ...form, status: "DRAFT" });
-      toast.success("Project draft created!");
+      const saved = isEditing && selected
+        ? await projectsApi.update(selected.id, { ...form, status: selected.status })
+        : await projectsApi.create({ ...form, status: "DRAFT" });
+      toast.success(isEditing ? "Project updated!" : "Project draft created!");
       setIsNew(false);
+      setIsEditing(false);
       loadProjects();
-      setSelected(created);
+      setSelected(saved);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to create project");
     } finally {
@@ -199,6 +217,7 @@ function ProjectsPage() {
             size="sm"
             onClick={() => {
               setForm(defaultForm());
+              setIsEditing(false);
               setIsNew(true);
             }}
             className="gap-2 text-xs bg-[#1E3A8A] hover:bg-[#1E3A8A]/90 text-white font-bold"
@@ -298,10 +317,12 @@ function ProjectsPage() {
       </Card>
 
       {/* New Project Registration Modal Drawer / Form */}
-      {isNew && (
+      {(isNew || isEditing) && (
         <Card className="border border-[#1E3A8A]/40 bg-[#FFFFFF] shadow-md">
           <CardHeader className="pb-3 border-b border-[#E5E7EB] bg-[#F8FAFC]">
-            <CardTitle className="text-base font-bold text-[#1E3A8A]">Register New Infrastructure Project</CardTitle>
+            <CardTitle className="text-base font-bold text-[#1E3A8A]">
+              {isEditing ? "Edit Infrastructure Project Coordinates" : "Register New Infrastructure Project"}
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-4">
             <form onSubmit={handleSave} className="space-y-4">
@@ -331,6 +352,35 @@ function ProjectsPage() {
                       <option key={z}>{z}</option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-[#111827]">Latitude (optional)</label>
+                  <input
+                    type="number"
+                    min={-90}
+                    max={90}
+                    step="any"
+                    value={form.latitude ?? ""}
+                    onChange={(e) => set("latitude", e.target.value === "" ? null : Number(e.target.value))}
+                    placeholder="e.g. 13.0827"
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-[#111827]">Longitude (optional)</label>
+                  <input
+                    type="number"
+                    min={-180}
+                    max={180}
+                    step="any"
+                    value={form.longitude ?? ""}
+                    onChange={(e) => set("longitude", e.target.value === "" ? null : Number(e.target.value))}
+                    placeholder="e.g. 80.2707"
+                    className={fieldClass}
+                  />
                 </div>
               </div>
 
@@ -378,11 +428,11 @@ function ProjectsPage() {
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
-                <Button type="button" variant="outline" size="sm" onClick={() => setIsNew(false)} className="text-xs">
+                <Button type="button" variant="outline" size="sm" onClick={() => { setIsNew(false); setIsEditing(false); }} className="text-xs">
                   Cancel
                 </Button>
                 <Button type="submit" size="sm" disabled={saving} className="bg-[#1E3A8A] hover:bg-[#1E3A8A]/90 text-white text-xs font-bold gap-1">
-                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save Project Draft
+                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} {isEditing ? "Save Project Changes" : "Save Project Draft"}
                 </Button>
               </div>
             </form>
@@ -508,6 +558,15 @@ function ProjectsPage() {
                   </div>
                 </div>
 
+                <div className="p-2.5 rounded border border-[#E5E7EB] bg-white">
+                  <span className="text-[10px] text-slate-400 font-semibold block">GIS COORDINATES</span>
+                  <span className="font-extrabold text-sm text-[#111827]">
+                    {selected.latitude != null && selected.longitude != null
+                      ? `${selected.latitude.toFixed(6)}, ${selected.longitude.toFixed(6)}`
+                      : "Not captured"}
+                  </span>
+                </div>
+
                 {/* Workflow Control Button */}
                 {selected.status === "DRAFT" && (
                   <Button
@@ -525,7 +584,19 @@ function ProjectsPage() {
                   </div>
                 )}
 
-                <div className="pt-3 border-t border-[#E5E7EB] flex justify-end">
+                <div className="pt-3 border-t border-[#E5E7EB] flex justify-between">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setForm({ ...selected });
+                      setIsNew(false);
+                      setIsEditing(true);
+                    }}
+                    className="text-xs border-[#1E3A8A]/30 text-[#1E3A8A]"
+                  >
+                    Edit Coordinates
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"

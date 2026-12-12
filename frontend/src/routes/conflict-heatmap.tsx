@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Flame, Filter, ZoomIn, ZoomOut } from "lucide-react";
+import { gisApi, GisHotspotCluster, GisHotspotResponse } from "@/lib/api";
 
 export const Route = createFileRoute("/conflict-heatmap")({
   head: () => ({
@@ -22,17 +23,12 @@ declare global {
   }
 }
 
-const HEAT_ZONES_COORDS = [
-  { zone: "Zone 5", lat: 13.1187, lng: 80.2304, intensity: "CRITICAL", score: 94, conflicts: 3, dept: "Road / Water Overlap", radius: 800, color: "#DC2626" },
-  { zone: "Zone 1", lat: 13.0827, lng: 80.2707, intensity: "HIGH", score: 78, conflicts: 2, dept: "Flyover / Electricity", radius: 650, color: "#F59E0B" },
-  { zone: "Zone 3", lat: 13.0418, lng: 80.2341, intensity: "MEDIUM", score: 55, conflicts: 1, dept: "Drainage / Utilities", radius: 500, color: "#3B82F6" },
-  { zone: "Zone 2", lat: 13.0604, lng: 80.2496, intensity: "LOW", score: 20, conflicts: 0, dept: "Solar Grid", radius: 350, color: "#16A34A" },
-  { zone: "Zone 4", lat: 13.0878, lng: 80.2184, intensity: "LOW", score: 15, conflicts: 0, dept: "Waste Mgmt", radius: 300, color: "#16A34A" },
-];
-
 export default function ConflictHeatmapPage() {
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
-  const [selectedZone, setSelectedZone] = useState<typeof HEAT_ZONES_COORDS[0] | null>(HEAT_ZONES_COORDS[0]);
+  const [hotspotData, setHotspotData] = useState<GisHotspotResponse | null>(null);
+  const [selectedZone, setSelectedZone] = useState<GisHotspotCluster | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletInstanceRef = useRef<any>(null);
@@ -63,7 +59,7 @@ export default function ConflictHeatmapPage() {
     const L = window.L;
     if (!L) return;
 
-    const map = L.map(mapRef.current).setView([13.0827, 80.2707], 12);
+    const map = L.map(mapRef.current).setView([0, 0], 2);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -80,46 +76,60 @@ export default function ConflictHeatmapPage() {
 
     heatCirclesLayerRef.current.clearLayers();
 
-    HEAT_ZONES_COORDS.forEach((h) => {
-      if (departmentFilter !== "ALL" && !h.dept.toLowerCase().includes(departmentFilter.toLowerCase())) {
-        return;
-      }
+    hotspotData?.clusters.forEach((cluster) => {
+      const color = cluster.severity === "HIGH"
+        ? "#DC2626"
+        : cluster.severity === "MEDIUM"
+          ? "#F59E0B"
+          : "#16A34A";
 
-      const glowCircle = L.circle([h.lat, h.lng], {
-        radius: h.radius * 1.5,
-        fillColor: h.color,
+      const glowCircle = L.circle([cluster.centerLatitude, cluster.centerLongitude], {
+        radius: cluster.radiusMeters * 1.5,
+        fillColor: color,
         fillOpacity: 0.25,
         color: "transparent",
       });
 
-      const coreCircle = L.circle([h.lat, h.lng], {
-        radius: h.radius,
-        fillColor: h.color,
+      const coreCircle = L.circle([cluster.centerLatitude, cluster.centerLongitude], {
+        radius: cluster.radiusMeters,
+        fillColor: color,
         fillOpacity: 0.6,
-        color: h.color,
+        color,
         weight: 2,
       });
 
       coreCircle.bindPopup(`
         <div style="font-family: sans-serif; padding: 4px; color: #0F172A;">
-          <b style="font-size: 13px; color: ${h.color};">${h.zone} Hotspot — ${h.intensity} RISK</b><br/>
-          <span style="font-size: 11px; color: #475569;">${h.dept}</span><br/>
+          <b style="font-size: 13px; color: ${color};">${cluster.clusterId} — ${cluster.severity} RISK</b><br/>
           <div style="margin-top: 4px; font-size: 11px; color: #0F172A;">
-            <b>Risk Score:</b> ${h.score}/100<br/>
-            <b>Conflicts:</b> ${h.conflicts} Projects
+            <b>Severity Score:</b> ${cluster.severityScore}%<br/>
+            <b>Complaints:</b> ${cluster.complaintCount}<br/>
+            <b>Density:</b> ${cluster.densityPerKm2}/km²
           </div>
         </div>
       `);
 
-      coreCircle.on("click", () => setSelectedZone(h));
+      coreCircle.on("click", () => setSelectedZone(cluster));
       heatCirclesLayerRef.current.addLayer(glowCircle);
       heatCirclesLayerRef.current.addLayer(coreCircle);
     });
   };
 
   useEffect(() => {
-    renderHeatCircles();
+    setLoading(true);
+    setError(null);
+    gisApi.getHotspots({ department: departmentFilter })
+      .then((data) => {
+        setHotspotData(data);
+        setSelectedZone(data.clusters[0] ?? null);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Unable to load hotspot data"))
+      .finally(() => setLoading(false));
   }, [departmentFilter]);
+
+  useEffect(() => {
+    renderHeatCircles();
+  }, [hotspotData, departmentFilter]);
 
   const handleZoom = (delta: number) => {
     if (leafletInstanceRef.current) {
@@ -187,26 +197,37 @@ export default function ConflictHeatmapPage() {
           </div>
 
           <div className="space-y-4">
-            {selectedZone ? (
+            {loading ? (
+              <Card className="p-6 text-center text-slate-500 text-xs font-medium border-[#E2E8F0] bg-[#FFFFFF]">
+                Loading hotspot data...
+              </Card>
+            ) : error ? (
+              <Card className="p-6 text-center text-red-600 text-xs font-medium border-red-200 bg-red-50">
+                {error}
+              </Card>
+            ) : selectedZone ? (
               <Card className="border border-[#E2E8F0] bg-[#FFFFFF] shadow-sm">
                 <CardHeader className="pb-3 border-b border-[#E2E8F0] bg-[#F8FAFC]">
                   <div className="flex items-center justify-between">
                     <Badge variant="outline" className="bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/20 font-bold">
-                      {selectedZone.zone}
+                      {selectedZone.clusterId}
                     </Badge>
-                    <Badge className={selectedZone.score > 75 ? "bg-[#DC2626] text-white font-bold" : "bg-[#F59E0B] text-white font-bold"}>
-                      {selectedZone.intensity} RISK
+                    <Badge className={selectedZone.severity === "HIGH" ? "bg-[#DC2626] text-white font-bold" : selectedZone.severity === "MEDIUM" ? "bg-[#F59E0B] text-white font-bold" : "bg-[#16A34A] text-white font-bold"}>
+                      {selectedZone.severity} RISK
                     </Badge>
                   </div>
                   <CardTitle className="text-base font-bold text-[#0F172A] mt-2 flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-[#DC2626]" /> {selectedZone.dept} Hotspot
+                    <Flame className="h-4 w-4 text-[#DC2626]" /> Complaint Hotspot
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 text-xs bg-[#FFFFFF]">
                   <div className="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC] space-y-1">
                     <span className="font-bold text-[#0F172A] block">Mitigation Strategy</span>
                     <p className="text-slate-600 leading-relaxed text-[11px] font-medium">
-                      Shift utility main trenching schedule by 7-10 days to avoid arterial road closure in {selectedZone.zone}.
+                      Coordinate department field teams and resolve {selectedZone.unresolvedCount} unresolved complaints associated with this cluster.
+                    </p>
+                    <p className="text-slate-600 leading-relaxed text-[11px] font-medium">
+                      {selectedZone.complaintCount} complaints · {selectedZone.densityPerKm2} complaints/km² · severity {selectedZone.severityScore}%.
                     </p>
                   </div>
                 </CardContent>

@@ -112,8 +112,8 @@ function LoginPage() {
     try {
       const backendRole = roleId === "officer" ? "DEPARTMENT_OFFICER" : roleId.toUpperCase();
       const user = await authApi.register({
-        name: regName,
-        email: regEmail,
+        name: regName.trim(),
+        email: regEmail.trim(),
         password: regPassword,
         role: backendRole,
         department: roleId === "citizen" ? "PUBLIC" : regDepartment,
@@ -121,7 +121,7 @@ function LoginPage() {
         phone: regPhone,
       });
       sessionStorage.setItem("user", JSON.stringify(user));
-      toast.success(`Account created successfully as ${user.role}!`);
+      toast.success(`Account created! Welcome email sent to ${user.email}.`);
       const targetPath = getRolePath(user.role);
       navigate({ to: targetPath });
     } catch (err: unknown) {

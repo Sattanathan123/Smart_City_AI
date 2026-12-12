@@ -8,6 +8,8 @@ public class ProjectResponse {
     private String department;
     private String projectType;
     private String zone;
+    private Double latitude;
+    private Double longitude;
     private Double budgetLakhs;
     private Integer durationDays;
     private Integer trafficDensity;
@@ -35,6 +37,10 @@ public class ProjectResponse {
     public void setProjectType(String projectType) { this.projectType = projectType; }
     public String getZone() { return zone; }
     public void setZone(String zone) { this.zone = zone; }
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
     public Double getBudgetLakhs() { return budgetLakhs; }
     public void setBudgetLakhs(Double budgetLakhs) { this.budgetLakhs = budgetLakhs; }
     public Integer getDurationDays() { return durationDays; }

@@ -9,6 +9,8 @@ public class ComplaintResponse {
     public String category;
     public String description;
     public String zone;
+    public Double latitude;
+    public Double longitude;
     public String address;
     public String phone;
     public String imageUrl;
@@ -24,7 +26,7 @@ public class ComplaintResponse {
     public ComplaintResponse(Long id, Long userId, String userName, String category,
                               String description, String zone, String imageUrl,
                               String status, Integer progress, LocalDateTime createdAt) {
-        this(id, userId, userName, category, description, zone, imageUrl, status, progress, createdAt, null, null, null, null, null, null, null);
+        this(id, userId, userName, category, description, zone, imageUrl, status, progress, createdAt, null, null, null, null, null, null, null, null, null);
     }
 
     public ComplaintResponse(Long id, Long userId, String userName, String category,
@@ -32,6 +34,16 @@ public class ComplaintResponse {
                               String status, Integer progress, LocalDateTime createdAt,
                               String mediaType, Integer authenticityScore, String verificationStatus, String detectionReason,
                               String assignedOfficer, String address, String phone) {
+        this(id, userId, userName, category, description, zone, imageUrl, status, progress, createdAt,
+                mediaType, authenticityScore, verificationStatus, detectionReason, assignedOfficer, address, phone,
+                null, null);
+    }
+
+    public ComplaintResponse(Long id, Long userId, String userName, String category,
+                              String description, String zone, String imageUrl,
+                              String status, Integer progress, LocalDateTime createdAt,
+                              String mediaType, Integer authenticityScore, String verificationStatus, String detectionReason,
+                              String assignedOfficer, String address, String phone, Double latitude, Double longitude) {
         this.id = id;
         this.userId = userId;
         this.userName = userName;
@@ -49,5 +61,7 @@ public class ComplaintResponse {
         this.assignedOfficer = assignedOfficer;
         this.address = address;
         this.phone = phone;
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 }

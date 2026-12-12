@@ -1,0 +1,196 @@
+{
+  "model_version": "urbanpulse-nlp-v1",
+  "selected_model": "LogisticRegression(C=1.0)",
+  "selected_family": "LogisticRegression",
+  "selected_params": {
+    "C": 1.0
+  },
+  "classes": [
+    "Drainage Problem",
+    "Garbage Issue",
+    "Road Damage",
+    "Street Light Failure",
+    "Water Leakage"
+  ],
+  "recommended_threshold": 0.45,
+  "validation_threshold_sweep": [
+    {
+      "threshold": 0.45,
+      "coverage": 0.9714,
+      "selective_accuracy": 0.9853,
+      "utility": 0.9768
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9714,
+      "selective_accuracy": 0.9853,
+      "utility": 0.9768
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.9429,
+      "selective_accuracy": 0.9848,
+      "utility": 0.968
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.9143,
+      "selective_accuracy": 0.9844,
+      "utility": 0.9591
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.8429,
+      "selective_accuracy": 1.0,
+      "utility": 0.9529
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.7714,
+      "selective_accuracy": 1.0,
+      "utility": 0.9314
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.7,
+      "selective_accuracy": 1.0,
+      "utility": 0.91
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.5429,
+      "selective_accuracy": 1.0,
+      "utility": 0.8629
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.4,
+      "selective_accuracy": 1.0,
+      "utility": 0.4
+    }
+  ],
+  "comparison_summary": {
+    "best_logistic_regression": {
+      "name": "LogisticRegression(C=1.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    "best_calibrated_linear_svm": {
+      "name": "CalibratedLinearSVM(C=0.5)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    }
+  },
+  "all_candidates_validation": [
+    {
+      "name": "LogisticRegression(C=1.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "LogisticRegression(C=3.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "LogisticRegression(C=8.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "LogisticRegression(C=15.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "CalibratedLinearSVM(C=0.5)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "CalibratedLinearSVM(C=1.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "CalibratedLinearSVM(C=2.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    },
+    {
+      "name": "CalibratedLinearSVM(C=5.0)",
+      "accuracy": 0.9857,
+      "macro_precision": 0.98,
+      "macro_recall": 0.9913,
+      "macro_f1": 0.985
+    }
+  ],
+  "category_mapping": {
+    "urbanpulse_categories": [
+      "Road Damage",
+      "Water Leakage",
+      "Street Light Failure",
+      "Garbage Issue",
+      "Drainage Problem"
+    ],
+    "civicdex_mapping": {
+      "roads": "Road Damage",
+      "water_supply": "Water Leakage",
+      "street_lighting": "Street Light Failure",
+      "sanitation": "Garbage Issue",
+      "drainage": "Drainage Problem"
+    },
+    "civicdex_unmapped_excluded": {
+      "electricity": "Covers power cuts, EB electricity billing, meters, and hanging power cables rather than street lighting.",
+      "certificates": "Covers revenue/ration/birth/income certificate queries rather than infrastructure complaints.",
+      "public_health": "Covers hospital/clinic/health services outside the 5 municipal infrastructure divisions.",
+      "transport": "Covers public bus/transit queries outside municipal road/utility defect reporting.",
+      "welfare": "Covers social welfare scheme queries rather than physical infrastructure complaints."
+    },
+    "nyc311_mapping": {
+      "Street Condition": "Road Damage",
+      "Highway Condition": "Road Damage",
+      "Sidewalk Condition": "Road Damage",
+      "Water Leak": "Water Leakage",
+      "Water System": "Water Leakage",
+      "Street Light Condition": "Street Light Failure",
+      "Sanitation Condition": "Garbage Issue",
+      "Dirty Condition": "Garbage Issue",
+      "Missed Collection": "Garbage Issue",
+      "Missed Collection (All Materials)": "Garbage Issue",
+      "Illegal Dumping": "Garbage Issue",
+      "Overflowing Litter Baskets": "Garbage Issue",
+      "Litter Basket / Request": "Garbage Issue",
+      "Sewer": "Drainage Problem",
+      "Catch Basin": "Drainage Problem"
+    },
+    "nyc311_unmapped_excluded": {
+      "Damaged Tree": "Forestry / fallen branch complaints outside UrbanPulse's 5 core infrastructure categories.",
+      "Root/Sewer/Sidewalk Condition": "Trees & Sidewalks forestry program requests unless explicitly tagged 'Affecting Sewer or Foundation'."
+    }
+  },
+  "artifacts": {
+    "model_path": "D:\\Desktop\\smart_city_ai\\ML\\models\\nlp\\best_complaint_classifier.joblib",
+    "vectorizer_path": "D:\\Desktop\\smart_city_ai\\ML\\models\\nlp\\multilingual_tfidf_vectorizer.joblib"
+  },
+  "train_samples": 606,
+  "validation_samples": 70
+}

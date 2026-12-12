@@ -228,13 +228,29 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedComplaints() {
-        if (complaintRepository.count() > 0) return;
+        Long citizenUserId = userRepository.findByEmail("citizen@gmail.com")
+                .map(User::getId)
+                .orElse(1L);
 
-        createComplaint(1L, "Anita Desai", "Water Leakage", "Major pipeline leakage leaking onto main road causing traffic congestion.", "Zone 5", "IN_PROGRESS", 65);
-        createComplaint(1L, "Anita Desai", "Street Light Failure", "Multiple streetlights non-functional near sector 4 park.", "Zone 2", "RESOLVED", 100);
-        createComplaint(1L, "Anita Desai", "Garbage Overflow", "Uncollected waste bins causing foul smell near commercial market.", "Zone 3", "UNDER_REVIEW", 20);
-        createComplaint(1L, "Anita Desai", "Road Damage", "Deep potholes causing vehicle damage near Zone 1 flyover exit.", "Zone 1", "SUBMITTED", 0);
-        createComplaint(1L, "Anita Desai", "Drainage Blockage", "Heavy rainwater accumulation due to clogged storm drain.", "Zone 7", "RESOLVED", 100);
+        if (complaintRepository.count() > 0) {
+            // Repair legacy seeded complaints where Anita Desai was erroneously attached to userId = 1 (Admin)
+            if (!Long.valueOf(1L).equals(citizenUserId)) {
+                List<Complaint> mismatched = complaintRepository.findByUserIdOrderByCreatedAtDesc(1L).stream()
+                        .filter(c -> "Anita Desai".equals(c.getUserName()))
+                        .toList();
+                if (!mismatched.isEmpty()) {
+                    mismatched.forEach(c -> c.setUserId(citizenUserId));
+                    complaintRepository.saveAll(mismatched);
+                }
+            }
+            return;
+        }
+
+        createComplaint(citizenUserId, "Anita Desai", "Water Leakage", "Major pipeline leakage leaking onto main road causing traffic congestion.", "Zone 5", "IN_PROGRESS", 65);
+        createComplaint(citizenUserId, "Anita Desai", "Street Light Failure", "Multiple streetlights non-functional near sector 4 park.", "Zone 2", "RESOLVED", 100);
+        createComplaint(citizenUserId, "Anita Desai", "Garbage Overflow", "Uncollected waste bins causing foul smell near commercial market.", "Zone 3", "UNDER_REVIEW", 20);
+        createComplaint(citizenUserId, "Anita Desai", "Road Damage", "Deep potholes causing vehicle damage near Zone 1 flyover exit.", "Zone 1", "SUBMITTED", 0);
+        createComplaint(citizenUserId, "Anita Desai", "Drainage Blockage", "Heavy rainwater accumulation due to clogged storm drain.", "Zone 7", "RESOLVED", 100);
     }
 
     private void createComplaint(Long userId, String userName, String category, String desc, String zone, String status, Integer progress) {

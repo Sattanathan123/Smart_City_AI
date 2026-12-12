@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Filter, Navigation } from "lucide-react";
-import { fetchProjects, ProjectData } from "@/lib/api";
+import { gisApi, GisComplaintPoint, GisProjectPoint, GisHotspotCluster, GisHotspotResponse } from "@/lib/api";
 
 export const Route = createFileRoute("/gis-map")({
   head: () => ({
@@ -23,23 +23,20 @@ declare global {
   }
 }
 
-const ZONE_COORDS: Record<string, [number, number]> = {
-  "Zone 1": [13.0827, 80.2707],
-  "Zone 2": [13.0604, 80.2496],
-  "Zone 3": [13.0418, 80.2341],
-  "Zone 4": [13.0878, 80.2184],
-  "Zone 5": [13.1187, 80.2304],
-  "Zone 6": [13.0012, 80.2565],
-  "Zone 7": [12.9815, 80.2180],
-};
-
 export default function GisMapPage() {
-  const [projects, setProjects] = useState<ProjectData[]>([]);
+  const [hotspotData, setHotspotData] = useState<GisHotspotResponse | null>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<string>("ALL");
-  const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
-  const [selectedConflict, setSelectedConflict] = useState<string>("ALL");
-  const [showWeatherLayer, setShowWeatherLayer] = useState<boolean>(true);
-  const [activeProject, setActiveProject] = useState<ProjectData | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeSelection, setActiveSelection] = useState<
+    | { type: "complaint"; value: GisComplaintPoint }
+    | { type: "project"; value: GisProjectPoint }
+    | { type: "hotspot"; value: GisHotspotCluster }
+    | null
+  >(null);
 
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletInstanceRef = useRef<any>(null);
@@ -70,7 +67,7 @@ export default function GisMapPage() {
     const L = window.L;
     if (!L) return;
 
-    const map = L.map(mapRef.current).setView([13.0827, 80.2707], 12);
+    const map = L.map(mapRef.current).setView([0, 0], 2);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -81,21 +78,18 @@ export default function GisMapPage() {
   };
 
   useEffect(() => {
-    fetchProjects()
-      .then((data) => {
-        setProjects(data);
-        if (data.length > 0) setActiveProject(data[0]);
-      })
-      .catch((err) => console.error(err));
-  }, []);
-
-  const filteredProjects = projects.filter((p) => {
-    if (selectedDepartment !== "ALL" && p.department !== selectedDepartment) return false;
-    if (selectedStatus !== "ALL" && p.status !== selectedStatus) return false;
-    if (selectedConflict === "CONFLICT" && p.prediction?.conflictPrediction !== "Conflict") return false;
-    if (selectedConflict === "NO_CONFLICT" && p.prediction?.conflictPrediction === "Conflict") return false;
-    return true;
-  });
+    setLoading(true);
+    setError(null);
+    gisApi.getHotspots({
+      department: selectedDepartment,
+      category: selectedCategory,
+      dateFrom,
+      dateTo,
+    })
+      .then((data) => setHotspotData(data))
+      .catch((err) => setError(err instanceof Error ? err.message : "Unable to load GIS hotspot data"))
+      .finally(() => setLoading(false));
+  }, [selectedDepartment, selectedCategory, dateFrom, dateTo]);
 
   useEffect(() => {
     const L = window.L;
@@ -103,81 +97,68 @@ export default function GisMapPage() {
 
     markersLayerRef.current.clearLayers();
 
-    filteredProjects.forEach((p, idx) => {
-      const baseCoords = ZONE_COORDS[p.zone] || [13.0827 + idx * 0.01, 80.2707 + idx * 0.01];
-      const lat = baseCoords[0] + (Math.random() - 0.5) * 0.015;
-      const lng = baseCoords[1] + (Math.random() - 0.5) * 0.015;
-
-      const isConflict = p.prediction?.conflictPrediction === "Conflict";
-      const color = isConflict
-        ? "#DC2626"
-        : p.status === "COMPLETED"
-        ? "#16A34A"
-        : p.status === "ACTIVE" || p.status === "IN_PROGRESS"
-        ? "#F59E0B"
-        : "#3B82F6";
-
-      const marker = L.circleMarker([lat, lng], {
-        radius: 10,
-        fillColor: color,
+    hotspotData?.complaintPoints.forEach((complaint) => {
+      if (complaint.latitude == null || complaint.longitude == null) return;
+      const marker = L.circleMarker([complaint.latitude, complaint.longitude], {
+        radius: 7,
+        fillColor: complaint.status === "RESOLVED" ? "#16A34A" : "#DC2626",
         color: "#FFFFFF",
         weight: 2,
-        opacity: 1,
         fillOpacity: 0.9,
       });
-
-      // Spatial Buffer Circle (300 meters)
-      const bufferCircle = L.circle([lat, lng], {
-        radius: 300,
-        color: color,
-        weight: 1,
-        dashArray: isConflict ? "4, 4" : undefined,
-        fillColor: color,
-        fillOpacity: isConflict ? 0.25 : 0.08,
-      });
-
-      const popupContent = `
-        <div style="font-family: sans-serif; padding: 4px; color: #0F172A;">
-          <b style="color: #0F172A; font-size: 13px;">${p.projectName}</b><br/>
-          <span style="font-size: 11px; color: #475569;">${p.department} Dept · ${p.zone}</span><br/>
-          <div style="margin-top: 4px; font-size: 11px; color: #0F172A;">
-            <b>Budget:</b> ₹${p.budgetLakhs}L<br/>
-            <b>Status:</b> ${p.status}<br/>
-            <b style="color: ${isConflict ? '#DC2626' : '#16A34A'}">
-              ${isConflict ? '⚠️ CONFLICT RISK (300m Overlap Corridor)' : '✅ CLEAN CORRIDOR'}
-            </b>
-          </div>
-        </div>
-      `;
-
-      marker.bindPopup(popupContent);
-      bufferCircle.bindPopup(popupContent);
-      marker.on("click", () => setActiveProject(p));
-      markersLayerRef.current.addLayer(bufferCircle);
+      marker.bindPopup(`<b>Complaint #${complaint.id}</b><br/>${complaint.category}<br/>${complaint.zone}<br/>${complaint.status}`);
+      marker.on("click", () => setActiveSelection({ type: "complaint", value: complaint }));
       markersLayerRef.current.addLayer(marker);
-
-      // Weather Risk Overlay Layer (500 meters)
-      if (showWeatherLayer) {
-        const weatherColor = idx % 3 === 0 ? "#DC2626" : idx % 2 === 0 ? "#F59E0B" : "#16A34A";
-        const weatherCircle = L.circle([lat + 0.002, lng + 0.002], {
-          radius: 550,
-          color: weatherColor,
-          weight: 1.5,
-          fillColor: weatherColor,
-          fillOpacity: 0.12,
-        });
-        weatherCircle.bindPopup(`<b>Weather Risk Layer: ${p.zone}</b><br/>Precipitation Risk: ${idx % 3 === 0 ? 'High (Rain > 15mm)' : 'Moderate'}`);
-        markersLayerRef.current.addLayer(weatherCircle);
-      }
     });
-  }, [filteredProjects, showWeatherLayer]);
+
+    hotspotData?.projectPoints.forEach((project) => {
+      if (project.latitude == null || project.longitude == null) return;
+      const marker = L.circleMarker([project.latitude, project.longitude], {
+        radius: 9,
+        fillColor: "#2563EB",
+        color: "#FFFFFF",
+        weight: 2,
+        fillOpacity: 0.85,
+      });
+      marker.bindPopup(`<b>${project.projectName}</b><br/>${project.department}<br/>${project.zone}<br/>${project.status}`);
+      marker.on("click", () => setActiveSelection({ type: "project", value: project }));
+      markersLayerRef.current.addLayer(marker);
+    });
+
+    hotspotData?.clusters.forEach((cluster) => {
+      const color = cluster.severity === "HIGH" ? "#DC2626" : cluster.severity === "MEDIUM" ? "#F59E0B" : "#16A34A";
+      const circle = L.circle([cluster.centerLatitude, cluster.centerLongitude], {
+        radius: cluster.radiusMeters,
+        color,
+        weight: 2,
+        fillColor: color,
+        fillOpacity: 0.22,
+      });
+      circle.bindPopup(`<b>${cluster.clusterId}</b><br/>${cluster.complaintCount} complaints<br/>Severity: ${cluster.severity}`);
+      circle.on("click", () => setActiveSelection({ type: "hotspot", value: cluster }));
+      markersLayerRef.current.addLayer(circle);
+    });
+  }, [hotspotData]);
 
   const departments = ["ALL", "Road", "Water", "Electricity", "Drainage", "Waste Management"];
-  const statuses = ["ALL", "ACTIVE", "COMPLETED", "PENDING_APPROVAL", "DRAFT"];
+  const categories = ["ALL", "Road Damage", "Water Leakage", "Street Light Failure", "Garbage Issue", "Drainage Problem"];
 
   const handleRecenter = () => {
-    if (leafletInstanceRef.current) {
-      leafletInstanceRef.current.setView([13.0827, 80.2707], 12);
+    if (!leafletInstanceRef.current || !window.L) return;
+    const points: [number, number][] = [];
+    hotspotData?.complaintPoints.forEach((point) => {
+      if (point.latitude != null && point.longitude != null) points.push([point.latitude, point.longitude]);
+    });
+    hotspotData?.projectPoints.forEach((point) => {
+      if (point.latitude != null && point.longitude != null) points.push([point.latitude, point.longitude]);
+    });
+    hotspotData?.clusters.forEach((cluster) => points.push([cluster.centerLatitude, cluster.centerLongitude]));
+    if (points.length === 0) {
+      leafletInstanceRef.current.setView([0, 0], 2);
+    } else if (points.length === 1) {
+      leafletInstanceRef.current.setView(points[0], 12);
+    } else {
+      leafletInstanceRef.current.fitBounds(window.L.latLngBounds(points), { padding: [30, 30] });
     }
   };
 
@@ -219,36 +200,33 @@ export default function GisMapPage() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-600 font-medium">Status:</span>
+                <span className="text-slate-600 font-medium">Category:</span>
                 <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
                   className="h-8 text-xs rounded border border-[#E2E8F0] bg-white px-2 text-[#0F172A] font-semibold"
                 >
-                  {statuses.map((s) => (
-                    <option key={s} value={s} className="bg-white text-[#0F172A]">{s.replace("_", " ")}</option>
+                  {categories.map((category) => (
+                    <option key={category} value={category}>{category}</option>
                   ))}
                 </select>
               </div>
 
-              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-[#1E3A8A] bg-blue-50 px-2 py-1 rounded border border-blue-200">
-                <input
-                  type="checkbox"
-                  checked={showWeatherLayer}
-                  onChange={(e) => setShowWeatherLayer(e.target.checked)}
-                  className="rounded text-[#1E3A8A]"
-                />
-                🌧️ Weather Risk Layer
+              <label className="flex items-center gap-1.5 text-slate-600">
+                From
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8 text-xs rounded border border-[#E2E8F0] px-2" />
+              </label>
+              <label className="flex items-center gap-1.5 text-slate-600">
+                To
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8 text-xs rounded border border-[#E2E8F0] px-2" />
               </label>
             </div>
 
             {/* Map Legend */}
             <div className="flex items-center gap-3 font-bold text-[11px] text-[#0F172A]">
-              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#16A34A]"></span> Completed</span>
-              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#F59E0B]"></span> Ongoing</span>
-              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#3B82F6]"></span> Planned</span>
-              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#DC2626] animate-pulse"></span> Conflict Risk</span>
-              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-blue-400 opacity-60"></span> Weather Risk</span>
+              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#DC2626]"></span> Complaint</span>
+              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-[#2563EB]"></span> Project</span>
+              <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full border-2 border-[#F59E0B]"></span> Hotspot</span>
             </div>
           </CardContent>
         </Card>
@@ -260,54 +238,59 @@ export default function GisMapPage() {
           </div>
 
           <div className="space-y-4">
-            {activeProject ? (
+            {loading ? (
+              <Card className="p-6 text-center text-slate-500 text-xs font-medium border-[#E2E8F0] bg-[#FFFFFF]">
+                Loading GIS data...
+              </Card>
+            ) : error ? (
+              <Card className="p-6 text-center text-red-600 text-xs font-medium border-red-200 bg-red-50">
+                {error}
+              </Card>
+            ) : activeSelection ? (
               <Card className="border border-[#E2E8F0] bg-[#FFFFFF] shadow-sm">
                 <CardHeader className="pb-3 border-b border-[#E2E8F0] bg-[#F8FAFC]">
                   <div className="flex items-center justify-between">
                     <Badge variant="outline" className="bg-[#1E3A8A]/10 text-[#1E3A8A] border-[#1E3A8A]/20 font-bold">
-                      {activeProject.zone}
-                    </Badge>
-                    <Badge
-                      className={
-                        activeProject.prediction?.conflictPrediction === "Conflict"
-                          ? "bg-[#DC2626] text-white font-bold"
-                          : "bg-[#16A34A] text-white font-bold"
-                      }
-                    >
-                      {activeProject.prediction?.conflictPrediction === "Conflict" ? "Conflict Risk" : "Clean Corridor"}
+                      {activeSelection.type === "hotspot" ? "HOTSPOT" : activeSelection.value.zone}
                     </Badge>
                   </div>
-                  <CardTitle className="text-base font-bold text-[#0F172A] mt-2">{activeProject.projectName}</CardTitle>
-                  <CardDescription className="text-xs text-slate-600 font-medium">{activeProject.department} Department</CardDescription>
+                  <CardTitle className="text-base font-bold text-[#0F172A] mt-2">
+                    {activeSelection.type === "complaint"
+                      ? `Complaint #${activeSelection.value.id}`
+                      : activeSelection.type === "project"
+                        ? activeSelection.value.projectName
+                        : activeSelection.value.clusterId}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 text-xs bg-[#FFFFFF]">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="p-2.5 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
-                      <span className="text-[10px] text-slate-500 font-bold block">BUDGET ALLOCATED</span>
-                      <span className="font-black text-sm text-[#0F172A]">₹{activeProject.budgetLakhs}L</span>
-                    </div>
-                    <div className="p-2.5 rounded border border-[#E2E8F0] bg-[#F8FAFC]">
-                      <span className="text-[10px] text-slate-500 font-bold block">DURATION</span>
-                      <span className="font-black text-sm text-[#0F172A]">{activeProject.durationDays} Days</span>
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC] space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-600 font-bold">Conflict Probability:</span>
-                      <span className="font-black text-[#DC2626]">
-                        {activeProject.prediction?.conflictProbability
-                          ? (activeProject.prediction.conflictProbability * 100).toFixed(1)
-                          : "0.0"}
-                        %
-                      </span>
-                    </div>
-                  </div>
+                  {activeSelection.type === "complaint" && (
+                    <>
+                      <p><b>Category:</b> {activeSelection.value.category}</p>
+                      <p><b>Status:</b> {activeSelection.value.status}</p>
+                      <p><b>Zone:</b> {activeSelection.value.zone}</p>
+                    </>
+                  )}
+                  {activeSelection.type === "project" && (
+                    <>
+                      <p><b>Department:</b> {activeSelection.value.department}</p>
+                      <p><b>Status:</b> {activeSelection.value.status}</p>
+                      <p><b>Zone:</b> {activeSelection.value.zone}</p>
+                    </>
+                  )}
+                  {activeSelection.type === "hotspot" && (
+                    <>
+                      <p><b>Complaint count:</b> {activeSelection.value.complaintCount}</p>
+                      <p><b>Unresolved:</b> {activeSelection.value.unresolvedCount}</p>
+                      <p><b>Density:</b> {activeSelection.value.densityPerKm2} complaints/km²</p>
+                      <p><b>Severity:</b> {activeSelection.value.severity} ({activeSelection.value.severityScore}%)</p>
+                      <p><b>Complaint IDs:</b> {activeSelection.value.associatedComplaintIds.join(", ")}</p>
+                    </>
+                  )}
                 </CardContent>
               </Card>
             ) : (
               <Card className="p-6 text-center text-slate-500 text-xs font-medium border-[#E2E8F0] bg-[#FFFFFF]">
-                Click any GIS marker on the map to inspect project attributes.
+                Select a real complaint, project, or hotspot on the map for details.
               </Card>
             )}
           </div>

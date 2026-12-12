@@ -26,7 +26,13 @@ import {
   PieChart as PieIcon,
   FolderKanban,
 } from "lucide-react";
-import { analyticsApi, reportsApi, exportApi } from "@/lib/api";
+import {
+  analyticsApi,
+  downloadFileWithAuth,
+  type ZoneAnalyticsData,
+  type MediaAuthenticityData,
+} from "@/lib/api";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
@@ -46,6 +52,8 @@ export default function AnalyticsPage() {
   const [deptData, setDeptData] = useState<any[]>([]);
   const [priorityDist, setPriorityDist] = useState<any[]>([]);
   const [statusDist, setStatusDist] = useState<any[]>([]);
+  const [zoneData, setZoneData] = useState<ZoneAnalyticsData[]>([]);
+  const [mediaAuthenticityData, setMediaAuthenticityData] = useState<MediaAuthenticityData[]>([]);
   const [activeTab, setActiveTab] = useState<"grievances" | "projects_resources">("grievances");
 
   useEffect(() => {
@@ -53,21 +61,9 @@ export default function AnalyticsPage() {
     analyticsApi.departments().then(setDeptData).catch(() => {});
     analyticsApi.priorityDistribution().then(setPriorityDist).catch(() => {});
     analyticsApi.statusDistribution().then(setStatusDist).catch(() => {});
+    analyticsApi.zones().then(setZoneData).catch(() => {});
+    analyticsApi.mediaAuthenticity().then(setMediaAuthenticityData).catch(() => {});
   }, [timeRange]);
-
-  const zoneData = [
-    { zone: "Zone 1", complaints: 28, conflicts: 3 },
-    { zone: "Zone 2", complaints: 19, conflicts: 1 },
-    { zone: "Zone 3", complaints: 34, conflicts: 4 },
-    { zone: "Zone 4", complaints: 15, conflicts: 0 },
-    { zone: "Zone 5", complaints: 42, conflicts: 6 },
-    { zone: "Zone 6", complaints: 22, conflicts: 2 },
-  ];
-
-  const mediaAuthenticityData = [
-    { name: "Authentic Media", value: 88, color: "#16A34A" },
-    { name: "Suspicious / Manipulated", value: 12, color: "#DC2626" },
-  ];
 
   return (
     <DashboardShell title="Executive Municipal Analytics" subtitle="City Performance Metrics, Resolution Trends & Conflict Hotspots">
@@ -102,7 +98,12 @@ export default function AnalyticsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => window.open(reportsApi.getAnalyticsPdfUrl(timeRange), "_blank")}
+              onClick={() =>
+                downloadFileWithAuth(
+                  `/reports/analytics/monthly/pdf?timeRange=${encodeURIComponent(timeRange)}`,
+                  "URBAN_PULSE_Executive_Analytics.pdf"
+                ).catch(() => toast.error("Failed to download analytics PDF"))
+              }
               className="gap-2 text-xs border-[#E2E8F0]"
             >
               <Printer className="h-4 w-4" /> PDF Report
@@ -110,7 +111,12 @@ export default function AnalyticsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => window.open(exportApi.getComplaintsExcelUrl(), "_blank")}
+              onClick={() =>
+                downloadFileWithAuth(
+                  "/export/complaints",
+                  "URBAN_PULSE_Complaints_Report.xlsx"
+                ).catch(() => toast.error("Failed to export Excel data"))
+              }
               className="gap-2 text-xs border-[#E2E8F0]"
             >
               <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Excel Data

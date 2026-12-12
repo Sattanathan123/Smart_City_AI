@@ -31,7 +31,9 @@ public class OfficerController {
                 .stream().map(ProjectMapper::toResponse).toList();
 
         long total = projects.size();
-        long active = projects.stream().filter(p -> "ACTIVE".equals(p.getStatus())).count();
+        long active = projects.stream()
+                .filter(p -> "ACTIVE".equalsIgnoreCase(p.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(p.getStatus()))
+                .count();
         long pending = projects.stream().filter(p -> "PENDING_APPROVAL".equals(p.getStatus())).count();
         long completed = projects.stream().filter(p -> "COMPLETED".equals(p.getStatus())).count();
 

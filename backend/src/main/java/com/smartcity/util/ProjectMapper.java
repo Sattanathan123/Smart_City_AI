@@ -17,6 +17,8 @@ public class ProjectMapper {
         p.setDepartment(req.getDepartment());
         p.setProjectType(req.getProjectType());
         p.setZone(req.getZone());
+        p.setLatitude(req.getLatitude());
+        p.setLongitude(req.getLongitude());
         p.setBudgetLakhs(req.getBudgetLakhs());
         p.setDurationDays(req.getDurationDays());
         p.setTrafficDensity(req.getTrafficDensity());
@@ -38,6 +40,8 @@ public class ProjectMapper {
         res.setDepartment(p.getDepartment());
         res.setProjectType(p.getProjectType());
         res.setZone(p.getZone());
+        res.setLatitude(p.getLatitude());
+        res.setLongitude(p.getLongitude());
         res.setBudgetLakhs(p.getBudgetLakhs());
         res.setDurationDays(p.getDurationDays());
         res.setTrafficDensity(p.getTrafficDensity());

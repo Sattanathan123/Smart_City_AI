@@ -4,6 +4,7 @@ import com.smartcity.dto.AlertResponse;
 import com.smartcity.entity.Alert;
 import com.smartcity.exception.ResourceNotFoundException;
 import com.smartcity.repository.AlertRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,6 +14,9 @@ public class AlertService {
 
     private final AlertRepository repo;
     private final EmailService emailService;
+
+    @Value("${app.notifications.admin-email:}")
+    private String adminAlertEmail;
 
     public AlertService(AlertRepository repo, EmailService emailService) {
         this.repo = repo;
@@ -27,12 +31,14 @@ public class AlertService {
         alert.setActive(true);
         Alert saved = repo.save(alert);
 
-        emailService.sendAlertNotification(
-            "vbsattanathan@gmail.com",
-            saved.getTitle(),
-            saved.getTitle(),
-            saved.getDescription()
-        );
+        if (adminAlertEmail != null && !adminAlertEmail.isBlank()) {
+            emailService.sendAlertNotification(
+                adminAlertEmail,
+                saved.getTitle(),
+                saved.getTitle(),
+                saved.getDescription()
+            );
+        }
 
         return toResponse(saved);
     }

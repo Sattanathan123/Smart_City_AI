@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping({"/api/admin/audit-logs", "/admin/audit-logs"})
+@PreAuthorize("hasRole('ADMIN')")
 public class AuditLogController {
 
     private final AuditLogService auditLogService;

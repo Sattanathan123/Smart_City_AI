@@ -26,6 +26,8 @@ public class Complaint {
     private String address;
     private String phone;
     private String imageUrl;
+    private Double latitude;
+    private Double longitude;
 
     @Column(nullable = false)
     private String status; // SUBMITTED, UNDER_REVIEW, ASSIGNED, IN_PROGRESS, RESOLVED
@@ -59,6 +61,10 @@ public class Complaint {
     public void setZone(String zone) { this.zone = zone; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public Integer getProgress() { return progress; }

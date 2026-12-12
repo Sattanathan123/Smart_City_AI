@@ -2,12 +2,41 @@
 .venv/
 venv/
 ml_service/.venv/
+ML/.venv/
 __pycache__/
 ml_service/__pycache__/
+ML/__pycache__/
 *.pyc
 *.pyo
 *.pkl
 *.joblib
+*.bin
+*.safetensors
+*.onnx
+*.pt
+
+# Large ML Datasets & Speech/NLP Weights (Phase 2C)
+ML/datasets/raw/
+ML/datasets/processed/*.csv
+ML/models/speech/
+ML/models/nlp/*.pkl
+ML/models/nlp/*.joblib
+*.tar.gz
+*.zip
+*.mp3
+*.wav
+*.ogg
+*.webm
+*.m4a
+backend/uploads/complaints/voice/
+
+# Environment variables (never commit real secrets)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 # Java Maven Build outputs
 target/

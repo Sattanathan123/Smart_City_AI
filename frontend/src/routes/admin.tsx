@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ResponsiveContainer,
   BarChart,
@@ -143,15 +143,17 @@ export default function AdminAnalytics() {
     } catch {}
   }, [navigate]);
 
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(searchStr);
     const tabParam = params.get("tab");
     if (tabParam === "users_roles") setActiveTab("users_roles");
     else if (tabParam === "complaints") setActiveTab("complaints_governance");
     else if (tabParam === "department_analytics") setActiveTab("department_analytics");
     else if (tabParam === "xai_insights") setActiveTab("xai_insights");
     else if (tabParam === "overview") setActiveTab("overview");
-  }, [window.location.search]);
+  }, [searchStr]);
 
   useEffect(() => {
     if (activeTab === "users_roles") {
@@ -351,28 +353,28 @@ export default function AdminAnalytics() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               <StatCard
                 label="Total Projects"
-                value={String(data?.totalProjects ?? "12")}
+                value={String(data?.totalProjects ?? 0)}
                 icon={FolderKanban}
                 accent="primary"
                 hint="Across 7 Zones"
               />
               <StatCard
                 label="Active Works"
-                value="8"
+                value={String(data?.activeProjects ?? 0)}
                 icon={Activity}
                 accent="success"
                 hint="In Execution"
               />
               <StatCard
                 label="High Priority"
-                value={String(data?.highPriorityProjects ?? "5")}
+                value={String(data?.highPriorityProjects ?? 0)}
                 icon={ShieldAlert}
                 accent="warning"
                 hint="Urgent Focus"
               />
               <StatCard
                 label="Conflict Alerts"
-                value={String(data?.conflictProjects ?? "6")}
+                value={String(data?.conflictProjects ?? 0)}
                 icon={TriangleAlert}
                 accent="destructive"
                 hint="Spatial Overlaps"
@@ -386,10 +388,10 @@ export default function AdminAnalytics() {
               />
               <StatCard
                 label="Budget Utilization"
-                value="78.4%"
+                value={`${data?.budgetUtilizationPercent ?? 0}%`}
                 icon={TrendingUp}
                 accent="primary"
-                hint="₹4,250L Sanctioned"
+                hint={`₹${data?.sanctionedBudgetLakhs ?? 0}L Sanctioned`}
               />
             </div>
 
@@ -487,10 +489,10 @@ export default function AdminAnalytics() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={depts} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                    <XAxis dataKey="name" stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="dept" stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
                     <YAxis stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="projects" fill="#1E3A8A" radius={[4, 4, 0, 0]} name="Active Projects" />
+                    <Bar dataKey="total" fill="#1E3A8A" radius={[4, 4, 0, 0]} name="Total Projects" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

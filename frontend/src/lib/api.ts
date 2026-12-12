@@ -61,6 +61,36 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return fetchWithAuth<T>(path, options);
 }
 
+export async function downloadFileWithAuth(path: string, filename: string): Promise<void> {
+  const user = (() => {
+    if (typeof window === "undefined" || typeof sessionStorage === "undefined") return {};
+    try {
+      return JSON.parse(sessionStorage.getItem("user") ?? "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const token = user?.token ?? "";
+  const normalizedPath = path.startsWith("/api/") ? path.slice(4) : path;
+  const res = await fetch(`${BASE}${normalizedPath}`, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`Download failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 // ── Auth ──────────────────────────────────────────────────────────────────────
 export interface AuthResponse {
   id: number;
@@ -105,6 +135,8 @@ export interface ProjectPayload {
   resourceRequirement: number;
   contractorAvailability: number;
   status?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface PredictionData {
@@ -177,10 +209,46 @@ export interface ComplaintData {
   verificationStatus?: string | null;
   detectionReason?: string | null;
   assignedOfficer?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
+export interface ComplaintClassifyResponse {
+  text: string;
+  predictedCategory: string | null;
+  suggestedCategory: string | null;
+  confidence: number;
+  threshold: number;
+  lowConfidence: boolean;
+  requiresManualSelection: boolean;
+  processingStatus: string;
+  probabilities: Record<string, number>;
+  usingTrainedModel?: boolean;
+  algorithm?: string;
+  language?: string;
+  model_version?: string;
+  message?: string;
+}
+
+export interface VoiceTranscribeResponse {
+  transcription: string;
+  combinedText: string;
+  originalTextPreserved: boolean;
+  processingStatus: string;
+  asrEngine?: string | null;
+  realtime?: boolean;
+  detectedLanguage?: string | null;
+  languageConfidence?: number | null;
+  language?: string;
+  durationSeconds?: number | null;
+  error?: string | null;
+  audioStoredSafely?: boolean;
+  audioSizeBytes?: number;
+  classification?: ComplaintClassifyResponse | null;
 }
 
 export const complaintsApi = {
-  // Create complaint with optional image or video upload using multipart/form-data
+  // Create complaint with optional image/video or voice audio upload using multipart/form-data
   create: (data: {
     userId: number;
     userName: string;
@@ -190,6 +258,10 @@ export const complaintsApi = {
     address?: string;
     phone?: string;
     image?: File;
+    audio?: File | Blob;
+    audioFilename?: string;
+    latitude?: number | null;
+    longitude?: number | null;
   }) => {
     const formData = new FormData();
     formData.append('userId', String(data.userId));
@@ -199,11 +271,35 @@ export const complaintsApi = {
     formData.append('zone', data.zone);
     if (data.address) formData.append('address', data.address);
     if (data.phone) formData.append('phone', data.phone);
+    if (data.latitude != null) formData.append('latitude', String(data.latitude));
+    if (data.longitude != null) formData.append('longitude', String(data.longitude));
     if (data.image) {
       formData.append('image', data.image);
     }
+    if (data.audio) {
+      formData.append('audio', data.audio, data.audioFilename || 'voice_complaint.webm');
+    }
     return requestMultipart<ComplaintData>("/complaints", formData);
   },
+  transcribeVoice: (audio: Blob, existingText = "", language = "auto", fileName = "voice_complaint.webm") => {
+    const formData = new FormData();
+    formData.append("audio", audio, fileName);
+    formData.append("existingText", existingText);
+    formData.append("language", language);
+    return requestMultipart<VoiceTranscribeResponse>("/complaints/voice/transcribe", formData);
+  },
+  streamVoiceChunk: (audio: Blob, existingText = "", language = "auto", fileName = "live_chunk.wav") => {
+    const formData = new FormData();
+    formData.append("audio", audio, fileName);
+    formData.append("existingText", existingText);
+    formData.append("language", language);
+    return requestMultipart<VoiceTranscribeResponse>("/complaints/voice/stream-chunk", formData);
+  },
+  classifyText: (text: string) =>
+    request<ComplaintClassifyResponse>("/complaints/classify", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    }),
   getByUser: (userId: number) => request<ComplaintData[]>(`/complaints/user/${userId}`),
   getAll: () => request<ComplaintData[]>("/complaints"),
   getById: (id: number) => request<ComplaintData>(`/complaints/${id}`),
@@ -242,11 +338,26 @@ export interface DistributionData {
   color?: string;
 }
 
+export interface ZoneAnalyticsData {
+  zone: string;
+  complaints: number;
+  conflicts: number;
+}
+export interface MediaAuthenticityData {
+  name: string;
+  value: number;
+  count?: number;
+  color: string;
+}
+
 export const analyticsApi = {
+  summary: () => request<Record<string, number>>("/analytics/summary"),
   monthly: () => request<MonthlyData[]>("/analytics/monthly"),
   departments: () => request<DeptData[]>("/analytics/departments"),
   priorityDistribution: () => request<DistributionData[]>("/analytics/priority-distribution"),
   statusDistribution: () => request<DistributionData[]>("/analytics/status-distribution"),
+  zones: () => request<ZoneAnalyticsData[]>("/analytics/zones"),
+  mediaAuthenticity: () => request<MediaAuthenticityData[]>("/analytics/media-authenticity"),
 };
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
@@ -256,6 +367,10 @@ export interface DashboardData {
   highPriorityProjects: number;
   mediumPriorityProjects: number;
   lowPriorityProjects: number;
+  activeProjects?: number;
+  totalBudgetLakhs?: number;
+  sanctionedBudgetLakhs?: number;
+  budgetUtilizationPercent?: number;
   latestProjects: ProjectData[];
 }
 
@@ -329,6 +444,55 @@ export interface GisAnalysisResponse {
   heatmapPoints: [number, number, number][];
 }
 
+export interface GisComplaintPoint {
+  id: number;
+  category: string;
+  zone: string;
+  status: string;
+  latitude: number | null;
+  longitude: number | null;
+  createdAt: string;
+}
+
+export interface GisProjectPoint {
+  id: number;
+  projectName: string;
+  department: string;
+  projectType: string;
+  zone: string;
+  status: string;
+  latitude: number | null;
+  longitude: number | null;
+  createdAt: string;
+}
+
+export interface GisHotspotCluster {
+  clusterId: string;
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusMeters: number;
+  complaintCount: number;
+  associatedComplaintIds: number[];
+  densityPerKm2: number;
+  unresolvedCount: number;
+  severityScore: number;
+  severity: "LOW" | "MEDIUM" | "HIGH";
+}
+
+export interface GisHotspotResponse {
+  clusters: GisHotspotCluster[];
+  isolatedComplaints: number[];
+  totalComplaints: number;
+  validCoordinateCount: number;
+  missingCoordinateCount: number;
+  invalidCoordinateCount: number;
+  epsMeters: number;
+  minSamples: number;
+  mlUnavailable?: boolean;
+  complaintPoints: GisComplaintPoint[];
+  projectPoints: GisProjectPoint[];
+}
+
 export const shapApi = {
   getExplanation: (payload: Record<string, any>) =>
     fetch(`${ML_BASE}/predict/shap-explanation`, {
@@ -345,6 +509,20 @@ export const gisApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ projects }),
     }).then((res) => res.json() as Promise<GisAnalysisResponse>),
+  getHotspots: (filters?: {
+    department?: string;
+    category?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  }) => {
+    const params = new URLSearchParams();
+    if (filters?.department && filters.department !== "ALL") params.set("department", filters.department);
+    if (filters?.category && filters.category !== "ALL") params.set("category", filters.category);
+    if (filters?.dateFrom) params.set("dateFrom", filters.dateFrom);
+    if (filters?.dateTo) params.set("dateTo", filters.dateTo);
+    const query = params.toString();
+    return request<GisHotspotResponse>(`/gis/hotspots${query ? `?${query}` : ""}`);
+  },
 };
 
 // ── Reports & PDF Export API ──────────────────────────────────────────────────

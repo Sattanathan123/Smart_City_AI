@@ -4,6 +4,7 @@ import com.smartcity.service.ExcelExportService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,6 +18,7 @@ public class ExportController {
     }
 
     @GetMapping("/complaints")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
     public ResponseEntity<byte[]> exportComplaints() {
         byte[] excel = excelExportService.exportComplaintsToExcel();
         return ResponseEntity.ok()
@@ -26,6 +28,7 @@ public class ExportController {
     }
 
     @GetMapping("/projects")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
     public ResponseEntity<byte[]> exportProjects() {
         byte[] excel = excelExportService.exportProjectsToExcel();
         return ResponseEntity.ok()
@@ -35,6 +38,7 @@ public class ExportController {
     }
 
     @GetMapping("/audit-logs")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<byte[]> exportAuditLogs() {
         byte[] excel = excelExportService.exportAuditLogsToExcel();
         return ResponseEntity.ok()

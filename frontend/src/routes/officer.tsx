@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { FolderKanban, Activity, TriangleAlert, Boxes, TrendingUp, Send, Plus, Clock, CheckCircle2, BarChart3, ListChecks } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -93,14 +93,16 @@ export default function OfficerDashboard() {
     loadData();
   }, [navigate]);
 
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(searchStr);
     const tabParam = params.get("tab");
     if (tabParam === "complaints") setActiveTab("complaints");
     else if (tabParam === "coordination") setActiveTab("coordination");
     else if (tabParam === "trends") setActiveTab("trends");
     else if (tabParam === "projects") setActiveTab("projects");
-  }, [window.location.search]);
+  }, [searchStr]);
 
   const latest = data?.latestProjects ?? [];
 

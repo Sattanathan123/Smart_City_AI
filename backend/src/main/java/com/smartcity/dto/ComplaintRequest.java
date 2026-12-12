@@ -1,6 +1,8 @@
 package com.smartcity.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,6 +20,12 @@ public class ComplaintRequest {
 
     private String address;
     private String phone;
+    @DecimalMin("-90.0")
+    @DecimalMax("90.0")
+    private Double latitude;
+    @DecimalMin("-180.0")
+    @DecimalMax("180.0")
+    private Double longitude;
 
     // Existing field for stored image URL/path
     private String imageUrl;
@@ -29,6 +37,8 @@ public class ComplaintRequest {
     private MultipartFile video;
     @JsonIgnore
     private MultipartFile media;
+    @JsonIgnore
+    private MultipartFile audio;
 
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
@@ -44,6 +54,10 @@ public class ComplaintRequest {
     public void setAddress(String address) { this.address = address; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public MultipartFile getImage() { 
@@ -56,4 +70,6 @@ public class ComplaintRequest {
     public void setVideo(MultipartFile video) { this.video = video; }
     public MultipartFile getMedia() { return media; }
     public void setMedia(MultipartFile media) { this.media = media; }
+    public MultipartFile getAudio() { return audio; }
+    public void setAudio(MultipartFile audio) { this.audio = audio; }
 }
