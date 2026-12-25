@@ -124,6 +124,11 @@ class SpeechServiceTests(unittest.TestCase):
         self.assertTrue(live_res["realtime"])
         self.assertEqual(live_res["processingStatus"], "COMPLETED")
 
+    def test_tamil_eval_normalization_preserves_tamil_diacritics(self):
+        from scripts.evaluate_speech_recognition import normalize_for_eval
+        raw = "தமிழ் குடிநீர் குழாய், உடைப்பு!"
+        self.assertEqual(normalize_for_eval(raw), "தமிழ் குடிநீர் குழாய் உடைப்பு")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,5 @@
 {
+  "evaluated_at": "2026-12-13T13:15:01.754934+00:00",
   "speech_model": {
     "speechModelLoaded": true,
     "asrEngine": "faster-whisper-small",
@@ -12,21 +13,89 @@
     "error": null
   },
   "tamil_evaluation": {
-    "subset": "Common Voice Tamil",
+    "subset": "IISc-MILE Tamil ASR Corpus (OpenSLR SLR127 Test Split)",
+    "dataset_format": "iisc_mile_slr127",
+    "source_url": "https://openslr.trmal.net/127/",
+    "mirror_url": "https://huggingface.co/datasets/deepdml/iisc-mile-tamil-asr",
+    "license": "CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)",
+    "split": "test",
     "language": "ta",
-    "status": "DATASET_NOT_AVAILABLE",
-    "evaluated_samples": 0,
+    "status": "EVALUATED",
+    "dataset_dir": "D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\tamil_asr",
+    "available_clips_on_disk": 250,
+    "evaluated_samples": 50,
     "failed_transcriptions": 0,
-    "wer": null,
-    "reason": "No Common Voice test.tsv / validated.tsv + clips/ directory found under D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_tamil. Mozilla Data Collective requires authenticated manual browser download."
+    "wer": 0.7331,
+    "cer": 0.2321,
+    "sample_predictions": [
+      {
+        "id": "MICI_0000000_0000004",
+        "reference": "இந்த இக்கட்டு நிலையில் அடுத்தது என்ன என்று கேள்வி எல்லோர் மனதிலும் தொக்கி நிற்கின்றது",
+        "hypothesis": "இந்த எக்கட்ட நிலையில் அடுத்தது என்ன என்று கேள்வி எல்லோரு மனதிலம் துக்கினிருக்கிறது."
+      },
+      {
+        "id": "MICI_0000000_0000006",
+        "reference": "இந்த இக்கட்டு நிலையில் அடுத்தது என்ன என்று கேள்வி எல்லோர் மனதிலும் தொக்கி நிற்கின்றது",
+        "hypothesis": "இந்த இக்கட்ட நிலையில் அடுத்தது என்ன என்று கேள்வி, எல்லோர் மனதிலும் துக்கின்று இருக்கிறது."
+      },
+      {
+        "id": "MICI_0000000_0000028",
+        "reference": "சமாதான எத்தனங்களுக்கு குறுக்கே நிற்கும் இந்த நந்திகளை விலக்கி வைத்து சமாதான தரிசனம் கிட்டுவதற்கு வாய்ப்பை ஏற்படுத்தி தரும் மஹிந்தருடையது",
+        "hypothesis": "சமாதான alláத்தனம்கள்கு குறுக்கேன் இருக்கும் இந்த நந்திகளை விலைக்கிவைத்து சமாதான warum கிட்டுவதறறு வாயப்பையை ஏற்படுத்திு தரு மகிந்திரோவிடைக்கு"
+      },
+      {
+        "id": "MICI_0000000_0000029",
+        "reference": "செய்வார் அவர்",
+        "hypothesis": "செய்வாரா வேற்!"
+      },
+      {
+        "id": "MICI_0000000_0000041",
+        "reference": "கட்டுப்பாடு இல்லாமல் கட்டுமட்டு இல்லாமல் கொட்டமடிக்கும் ஒட்டுப்படைகளைக் கட்டிவைப்பதற்கு அரசு தவறியதால் ஏற்பட்ட வன்முறைகளுள் ஒன்று தான் விக்னேஸ்வரன் படுகொலை என்பது ஊரறிந்த ரகசியம்",
+        "hypothesis": "கட்டுபாடு இல்லாமல் கட்டுவட்டு இல்லாமல் குட்டமடிக்கும் ஓத்துப்படவை கட்டிவிப்பதற்கு அரசுத் தவறிதால் ஏற்பட்ட வன்முழிகளுள் ஒன்றுதான் விக்னேச் வரண் படுகளை எப்து ஓற speculateிருந்த ரகசியம்"
+      }
+    ]
   },
   "south_asian_english_evaluation": {
-    "subset": "Common Voice South Asian English",
+    "subset": "AI4Bharat Svarah Indian English ASR Benchmark (Mirror Subset)",
+    "dataset_format": "svarah_parquet_subset",
+    "source_url": "https://huggingface.co/datasets/ai4bharat/Svarah",
+    "mirror_url": "https://huggingface.co/datasets/Bhargav0044/svarah1",
+    "license": "See AI4Bharat Svarah dataset card (Open Public Research / arXiv:2408.11440)",
+    "split": "test",
     "language": "en",
-    "status": "DATASET_NOT_AVAILABLE",
-    "evaluated_samples": 0,
+    "status": "EVALUATED",
+    "dataset_dir": "D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\indian_english_asr",
+    "available_clips_on_disk": 250,
+    "evaluated_samples": 50,
     "failed_transcriptions": 0,
-    "wer": null,
-    "reason": "No Common Voice test.tsv / validated.tsv + clips/ directory found under D:\\Desktop\\smart_city_ai\\ML\\datasets\\raw\\common_voice_south_asian_english. Mozilla Data Collective requires authenticated manual browser download."
+    "wer": 0.0908,
+    "cer": 0.0391,
+    "sample_predictions": [
+      {
+        "id": "utt_00000",
+        "reference": "our district hasana was the land of the great hoysala dynasty who ruled over this region from 11th to 14th century ce.",
+        "hypothesis": "Our district Hasena was the land of the great Hoisella dynasty who ruled over this region from 11th to 14th century CE."
+      },
+      {
+        "id": "utt_00001",
+        "reference": "there is a gradual shift in the mentality",
+        "hypothesis": "there is a gradual shift in the mentality."
+      },
+      {
+        "id": "utt_00002",
+        "reference": "wow",
+        "hypothesis": "Wow!"
+      },
+      {
+        "id": "utt_00003",
+        "reference": "nipah virus belongs to  the",
+        "hypothesis": "Nipah virus belongs to the"
+      },
+      {
+        "id": "utt_00004",
+        "reference": "how much money is left in my arunachal pradesh rural bank account?",
+        "hypothesis": "How much money is left in my Arunachal Pradesh Rural Bank account?"
+      }
+    ]
   }
 }

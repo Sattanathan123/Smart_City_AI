@@ -6,7 +6,9 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | **CivicDex** (`JadeSamLee/civicdex`) | Tamil, Tanglish, English & Tamil-English code-mixed civic requests (`synthetic_realistic`, `synthetic`, `real` clearly distinguished) | https://huggingface.co/datasets/JadeSamLee/civicdex | See Hugging Face dataset card (`JadeSamLee/civicdex`) | `0.0.0` (HF `datasets` 5.2.0) | Downloaded (`ML/datasets/raw/civicdex/train.csv`) | `408,311` bytes; `1,260` raw rows (`384` clean unique rows mapped to UrbanPulse categories) |
 | **NYC 311 Service Requests** (filtered sample) | Real public civic-service English complaint type & descriptor records | https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9 | NYC Open Data Terms of Use (Public) | `erm2-nwe9-socrata-sample` | Downloaded (`ML/datasets/raw/nyc_311/nyc_311_sample.csv`) | `2,809,183` bytes; `20,000` sampled rows (`366` unique mapped text records retained) |
-| **Common Voice Tamil** | Public crowdsourced Tamil speech recordings | https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf | Mozilla Common Voice / CC0 terms on Mozilla Data Collective | — | **Requires Manual Browser Consent / Download** (`ML/datasets/raw/common_voice_tamil/`) | Not available locally without authenticated browser session (`0` local audio clips) |
+| **IISc-MILE Tamil ASR Corpus** (`SLR127` / `deepdml/iisc-mile-tamil-asr` shard 0) | Real Tamil read speech (`16 kHz` mono PCM WAV + UTF-8 transcripts) from official `test` split | https://openslr.trmal.net/127/ | CC BY 2.0 | `test-00000-of-00005.parquet` (`test` subset) | Downloaded & unpacked (`ML/datasets/raw/tamil_asr/test/`) | `447,072,600` bytes (`250` `.wav` clips + `250` `.txt` transcripts extracted) |
+| **AI4Bharat Svarah Indian English** (`Bhargav0044/svarah1` shard 0 mirror) | Real South Asian / Indian English speech + human reference transcripts | https://huggingface.co/datasets/ai4bharat/Svarah | Open Public Research (`arXiv:2408.11440`) | `svarah-00000-of-00003.parquet` (`test` subset) | Downloaded & unpacked (`ML/datasets/raw/indian_english_asr/test/`) | `407,918,870` bytes (`250` audio clips + `250` `.txt` transcripts extracted) |
+| **Common Voice Tamil** | Public crowdsourced Tamil speech recordings | https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf | Mozilla Common Voice / CC0 terms on Mozilla Data Collective | — | **Requires Manual Browser Consent / Download** (`ML/datasets/raw/common_voice_tamil/`) | Not available locally (`0` clips); replaced cleanly by IISc-MILE SLR127 for Tamil evaluation |
 | **Common Voice South Asian English** | Public crowdsourced South Asian English speech recordings | https://mozilladatacollective.com/datasets?q=Common+Voice+Corpus | Mozilla Common Voice / CC0 terms on Mozilla Data Collective | — | **Requires Manual Browser Consent / Download** (`ML/datasets/raw/common_voice_south_asian_english/`) | Not available locally without authenticated browser session (`0` local audio clips) |
 | **Pretrained Speech ASR** (`Systran/faster-whisper-small`) | Pretrained CTranslate2 Whisper `small` multilingual ASR weights (`en`, `ta`) | https://huggingface.co/Systran/faster-whisper-small | MIT | `small` (int8 CPU) | Verified offline (`ML/models/speech/faster-whisper-small/model.bin`) | `483,546,902` bytes (`model.bin`); loaded cleanly (`speechModelLoaded: true`); no training/fine-tuning performed |
 
@@ -57,8 +59,19 @@ Feature pipeline: Union of Word TF-IDF (`ngram_range=(1,2)`, `sublinear_tf=True`
     - `english` (`n=38`): `accuracy=0.9737`, `macro_f1=0.7939` (single test sample for rare NYC Drainage class drives macro-average down)
     - `tamil` (`n=30`): `accuracy=0.9333`, `macro_f1=0.9283`
     - `tanglish` (`n=6`): `accuracy=1.0`, `macro_f1=1.0`
-  - **By Provenance:**
+- **By Provenance:**
     - `civicdex` (`n=36`): `accuracy=0.9444`, `macro_f1=0.9426`
     - `nyc_311` (`n=38`): `accuracy=0.9737`, `macro_f1=0.7939`
+
+---
+
+## 5. Offline Speech Recognition Evaluation (`ML/scripts/evaluate_speech_recognition.py`, `speech_evaluation_report.json`)
+
+- **Tamil ASR (`faster-whisper-small`, `language="ta"`):**
+  - Dataset: **IISc-MILE Tamil ASR Corpus (OpenSLR SLR127 Test Split)** via `deepdml/iisc-mile-tamil-asr` shard 0 (`CC BY 2.0`), `250` real `16 kHz` mono PCM WAV clips & UTF-8 `.txt` transcripts unpacked under `ML/datasets/raw/tamil_asr/test/`.
+  - Measured on `50` held-out test samples (`failed_transcriptions=0`): **Tamil WER = `0.7331`**, **Tamil CER = `0.2321`** (zero-shot multilingual Whisper `small` captures most Tamil character sequences cleanly while frequently splitting/altering agglutinative compound suffixes and occasional out-of-script code tokens).
+- **South Asian / Indian English ASR (`faster-whisper-small`, `language="en"`):**
+  - Dataset: **AI4Bharat Svarah Indian English ASR Benchmark** via un-gated mirror `Bhargav0044/svarah1` shard 0 (`250` real audio clips & `.txt` transcripts unpacked under `ML/datasets/raw/indian_english_asr/test/`).
+  - Measured on `50` samples (`failed_transcriptions=0`): **Indian English WER = `0.0908`**, **Indian English CER = `0.0391`** (kept completely separate from Tamil metrics).
 
 > **Honest Scope Note:** Passing unit tests and achieving 95.95% on a cleaned 74-sample public test split demonstrates functional integration and multilingual feasibility—not standalone production readiness for live city deployment without collecting real Tamil/Tanglish citizen audio and grievance distributions from the target municipality.
