@@ -576,3 +576,160 @@ export const adminApi = {
   updateUser: (id: number, body: any) => request<UserData>(`/admin/users/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deleteUser: (id: number) => request<void>(`/admin/users/${id}`, { method: "DELETE" }),
 };
+
+// ── Chatbot API ───────────────────────────────────────────────────────────────
+export interface ChatbotResultCard {
+  title: string;
+  subtitle: string;
+  badge?: string;
+}
+
+export interface ChatbotResponse {
+  intent: string;
+  reply: string;
+  data: ChatbotResultCard[];
+  sources?: string[];
+  suggestions: string[];
+  aiPowered?: boolean;
+  language?: "en" | "ta";
+}
+
+export interface ChatbotHistoryTurn {
+  id: string;
+  sender: "user" | "bot";
+  text: string;
+  intent: string;
+  cards: ChatbotResultCard[];
+  sources: string[];
+  suggestions: string[];
+  aiPowered?: boolean;
+  timestamp: string;
+}
+
+export interface ChatbotStatusResponse {
+  llmConfigured: boolean;
+  provider: string;
+  model: string;
+  streamingEnabled: boolean;
+}
+
+export interface ChatbotStreamCallbacks {
+  onStatus?: (text: string) => void;
+  onToken?: (delta: string) => void;
+  onResult?: (
+    payload: Pick<ChatbotResponse, "intent" | "data" | "sources" | "suggestions" | "aiPowered" | "language">
+  ) => void;
+  onDone?: () => void;
+}
+
+function processSseFrame(frame: string, callbacks: ChatbotStreamCallbacks) {
+  if (!frame.trim()) return;
+  let eventName = "message";
+  const dataLines: string[] = [];
+
+  for (const line of frame.split(/\r?\n/)) {
+    if (line.startsWith("event:")) {
+      eventName = line.slice(6).trim();
+    } else if (line.startsWith("data:")) {
+      dataLines.push(line.slice(5).trim());
+    }
+  }
+
+  if (dataLines.length === 0) return;
+  let payload: any;
+  try {
+    payload = JSON.parse(dataLines.join("\n"));
+  } catch {
+    return;
+  }
+
+  if (eventName === "status") {
+    callbacks.onStatus?.(payload.text ?? "");
+  } else if (eventName === "token") {
+    callbacks.onToken?.(payload.delta ?? "");
+  } else if (eventName === "result") {
+    callbacks.onResult?.({
+      intent: payload.intent ?? "SEARCH",
+      data: payload.data ?? [],
+      sources: payload.sources ?? [],
+      suggestions: payload.suggestions ?? [],
+      aiPowered: payload.aiPowered ?? false,
+      language: payload.language,
+    });
+  } else if (eventName === "error") {
+    throw new Error(payload.message ?? "Stream error");
+  } else if (eventName === "done") {
+    callbacks.onDone?.();
+  }
+}
+
+export const chatbotApi = {
+  getStatus: () => request<ChatbotStatusResponse>("/chatbot/status"),
+
+  query: (message: string) =>
+    request<ChatbotResponse>("/chatbot/query", {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
+
+  getHistory: () => request<ChatbotHistoryTurn[]>("/chatbot/history"),
+
+  clearHistory: () => request<void>("/chatbot/history", { method: "DELETE" }),
+
+  streamQuery: async (
+    message: string,
+    callbacks: ChatbotStreamCallbacks,
+    signal?: AbortSignal
+  ): Promise<void> => {
+    const user = (() => {
+      if (typeof window === "undefined" || typeof sessionStorage === "undefined") return {};
+      try {
+        return JSON.parse(sessionStorage.getItem("user") ?? "{}");
+      } catch {
+        return {};
+      }
+    })();
+    const token = user?.token ?? "";
+    const res = await fetch(`${BASE}/chatbot/stream`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream, application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ message }),
+      signal,
+    });
+
+    if (!res.ok || !res.body) {
+      const err = await res.json().catch(() => ({ message: res.statusText }));
+      throw new Error(err.message ?? "Stream request failed");
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop() ?? "";
+
+        for (const frame of frames) {
+          processSseFrame(frame, callbacks);
+        }
+      }
+
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        processSseFrame(buffer, callbacks);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  },
+};

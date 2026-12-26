@@ -81,6 +81,7 @@ function LoginPage() {
     try {
       const user = await authApi.login({ email, password });
       sessionStorage.setItem("user", JSON.stringify(user));
+      window.dispatchEvent(new Event("urbanpulse-auth-changed"));
       toast.success(`Welcome, ${user.name}! Signed in as ${user.role}.`);
       const targetPath = getRolePath(user.role);
       navigate({ to: targetPath });
@@ -121,6 +122,7 @@ function LoginPage() {
         phone: regPhone,
       });
       sessionStorage.setItem("user", JSON.stringify(user));
+      window.dispatchEvent(new Event("urbanpulse-auth-changed"));
       toast.success(`Account created! Welcome email sent to ${user.email}.`);
       const targetPath = getRolePath(user.role);
       navigate({ to: targetPath });
