@@ -1,0 +1,332 @@
+{
+  "text_only_alone": {
+    "accuracy": 0.7989,
+    "macro_precision": 0.7822,
+    "macro_recall": 0.7786,
+    "macro_f1": 0.7793,
+    "weighted_f1": 0.8001,
+    "confusion_matrix": [
+      [
+        20,
+        1,
+        4,
+        2
+      ],
+      [
+        1,
+        19,
+        5,
+        0
+      ],
+      [
+        2,
+        3,
+        103,
+        20
+      ],
+      [
+        2,
+        3,
+        29,
+        144
+      ]
+    ],
+    "per_class": {
+      "highway": {
+        "precision": 0.8,
+        "recall": 0.7407,
+        "f1": 0.7692,
+        "support": 27
+      },
+      "rural": {
+        "precision": 0.7308,
+        "recall": 0.76,
+        "f1": 0.7451,
+        "support": 25
+      },
+      "suburban": {
+        "precision": 0.7305,
+        "recall": 0.8047,
+        "f1": 0.7658,
+        "support": 128
+      },
+      "urban": {
+        "precision": 0.8675,
+        "recall": 0.809,
+        "f1": 0.8372,
+        "support": 178
+      }
+    },
+    "seed": 42,
+    "best_epoch": 18,
+    "epochs_run": 18,
+    "best_val_macro_f1": 0.8,
+    "training_duration_sec": 16.038,
+    "inference_latency_ms_per_sample": 0.0993,
+    "num_parameters": 72132
+  },
+  "image_only_alone": {
+    "accuracy": 0.5196,
+    "macro_precision": 0.4004,
+    "macro_recall": 0.414,
+    "macro_f1": 0.3856,
+    "weighted_f1": 0.5193,
+    "confusion_matrix": [
+      [
+        12,
+        2,
+        5,
+        8
+      ],
+      [
+        9,
+        4,
+        5,
+        7
+      ],
+      [
+        16,
+        7,
+        44,
+        61
+      ],
+      [
+        23,
+        11,
+        18,
+        126
+      ]
+    ],
+    "per_class": {
+      "highway": {
+        "precision": 0.2,
+        "recall": 0.4444,
+        "f1": 0.2759,
+        "support": 27
+      },
+      "rural": {
+        "precision": 0.1667,
+        "recall": 0.16,
+        "f1": 0.1633,
+        "support": 25
+      },
+      "suburban": {
+        "precision": 0.6111,
+        "recall": 0.3438,
+        "f1": 0.44,
+        "support": 128
+      },
+      "urban": {
+        "precision": 0.6238,
+        "recall": 0.7079,
+        "f1": 0.6632,
+        "support": 178
+      }
+    },
+    "seed": 42,
+    "best_epoch": 10,
+    "epochs_run": 15,
+    "best_val_macro_f1": 0.3895,
+    "training_duration_sec": 34.341,
+    "inference_latency_ms_per_sample": 0.2399,
+    "num_parameters": 117700
+  },
+  "full_gated_transformer": {
+    "accuracy": 0.8017,
+    "macro_precision": 0.7675,
+    "macro_recall": 0.7694,
+    "macro_f1": 0.7682,
+    "weighted_f1": 0.8023,
+    "confusion_matrix": [
+      [
+        22,
+        2,
+        1,
+        2
+      ],
+      [
+        1,
+        16,
+        6,
+        2
+      ],
+      [
+        1,
+        5,
+        102,
+        20
+      ],
+      [
+        3,
+        2,
+        26,
+        147
+      ]
+    ],
+    "per_class": {
+      "highway": {
+        "precision": 0.8148,
+        "recall": 0.8148,
+        "f1": 0.8148,
+        "support": 27
+      },
+      "rural": {
+        "precision": 0.64,
+        "recall": 0.64,
+        "f1": 0.64,
+        "support": 25
+      },
+      "suburban": {
+        "precision": 0.7556,
+        "recall": 0.7969,
+        "f1": 0.7757,
+        "support": 128
+      },
+      "urban": {
+        "precision": 0.8596,
+        "recall": 0.8258,
+        "f1": 0.8424,
+        "support": 178
+      }
+    },
+    "seed": 42,
+    "best_epoch": 10,
+    "epochs_run": 15,
+    "best_val_macro_f1": 0.7925,
+    "training_duration_sec": 40.083,
+    "inference_latency_ms_per_sample": 0.4187,
+    "num_parameters": 214980
+  },
+  "ungated_fusion_transformer": {
+    "accuracy": 0.7849,
+    "macro_precision": 0.7813,
+    "macro_recall": 0.767,
+    "macro_f1": 0.7661,
+    "weighted_f1": 0.7861,
+    "confusion_matrix": [
+      [
+        22,
+        0,
+        3,
+        2
+      ],
+      [
+        1,
+        16,
+        7,
+        1
+      ],
+      [
+        3,
+        1,
+        113,
+        11
+      ],
+      [
+        4,
+        3,
+        41,
+        130
+      ]
+    ],
+    "per_class": {
+      "highway": {
+        "precision": 0.7333,
+        "recall": 0.8148,
+        "f1": 0.7719,
+        "support": 27
+      },
+      "rural": {
+        "precision": 0.8,
+        "recall": 0.64,
+        "f1": 0.7111,
+        "support": 25
+      },
+      "suburban": {
+        "precision": 0.689,
+        "recall": 0.8828,
+        "f1": 0.774,
+        "support": 128
+      },
+      "urban": {
+        "precision": 0.9028,
+        "recall": 0.7303,
+        "f1": 0.8075,
+        "support": 178
+      }
+    },
+    "seed": 42,
+    "best_epoch": 8,
+    "epochs_run": 13,
+    "best_val_macro_f1": 0.7601,
+    "training_duration_sec": 34.182,
+    "inference_latency_ms_per_sample": 0.3664,
+    "num_parameters": 198212
+  },
+  "gated_pooling_mlp": {
+    "accuracy": 0.7765,
+    "macro_precision": 0.7567,
+    "macro_recall": 0.7353,
+    "macro_f1": 0.7378,
+    "weighted_f1": 0.7784,
+    "confusion_matrix": [
+      [
+        22,
+        0,
+        5,
+        0
+      ],
+      [
+        1,
+        13,
+        11,
+        0
+      ],
+      [
+        3,
+        3,
+        110,
+        12
+      ],
+      [
+        3,
+        3,
+        39,
+        133
+      ]
+    ],
+    "per_class": {
+      "highway": {
+        "precision": 0.7586,
+        "recall": 0.8148,
+        "f1": 0.7857,
+        "support": 27
+      },
+      "rural": {
+        "precision": 0.6842,
+        "recall": 0.52,
+        "f1": 0.5909,
+        "support": 25
+      },
+      "suburban": {
+        "precision": 0.6667,
+        "recall": 0.8594,
+        "f1": 0.7509,
+        "support": 128
+      },
+      "urban": {
+        "precision": 0.9172,
+        "recall": 0.7472,
+        "f1": 0.8235,
+        "support": 178
+      }
+    },
+    "seed": 42,
+    "best_epoch": 6,
+    "epochs_run": 11,
+    "best_val_macro_f1": 0.7927,
+    "training_duration_sec": 24.011,
+    "inference_latency_ms_per_sample": 0.2851,
+    "num_parameters": 147972
+  }
+}

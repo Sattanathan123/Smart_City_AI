@@ -1,0 +1,38 @@
+{
+  "dataset": "Reubencf/streetview-global",
+  "shard": "data/train-00000-of-00003.parquet",
+  "license": "cc-by-sa-4.0",
+  "provenance_note": "Photographs are real Mapillary street-view images. scene_description and structured tags (including target 'setting') were VLM-generated (google/gemma-4-31B-it via Together AI). They are NOT independent human-authored citizen complaints.",
+  "target_column": "setting",
+  "max_classes": 4,
+  "max_samples": 2400,
+  "split_strategy": "Group-aware stratified split by Mapillary 'sequence' id (70% train / 15% val / 15% test)",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "text_tokens": 8,
+  "text_svd_dim": 64,
+  "img_size": 64,
+  "patch_size": 16,
+  "img_tokens": 16,
+  "img_patch_dim": 768,
+  "d_model": 64,
+  "n_heads": 4,
+  "d_ff": 128,
+  "epochs": 18,
+  "batch_size": 32,
+  "lr": 0.0025,
+  "weight_decay": 0.01,
+  "early_stopping_patience": 5,
+  "missing_modality_strategy": "Explicit binary indicator flags [m_text, m_image] fed into the modality gates + train-split mean-token imputation for the absent stream (avoids silent zero-vector masking).",
+  "environment": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scikit_learn": "1.9.0",
+    "pillow": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

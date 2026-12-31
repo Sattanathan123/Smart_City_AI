@@ -1,0 +1,118 @@
+{
+  "dataset": "CivicDex clean mapped subset (NOT NYC 311; NYC 311 has no urgency label)",
+  "provenance_warning": "CivicDex contains mostly synthetic/synthetic_realistic records; see provenance_breakdown.",
+  "model": "Word+Char TF-IDF + LogisticRegression(C=3.0, class_weight='balanced')",
+  "ordinal_encoding": {
+    "low": 0,
+    "medium": 1,
+    "high": 2
+  },
+  "counts": {
+    "train": 315,
+    "validation": 33,
+    "test": 36,
+    "train_dist": {
+      "high": 170,
+      "medium": 130,
+      "low": 15
+    },
+    "test_dist": {
+      "high": 29,
+      "medium": 7
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.6667,
+    "macro_precision": 0.5564,
+    "macro_recall": 0.5764,
+    "macro_f1": 0.5556,
+    "urgency_mae": 0.3333,
+    "total_latency_ms": 6.231,
+    "latency_ms_per_sample": 0.1731
+  },
+  "labels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      4
+    ],
+    [
+      0,
+      8,
+      21
+    ]
+  ],
+  "classification_report": {
+    "low": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "medium": {
+      "precision": 0.2727272727272727,
+      "recall": 0.42857142857142855,
+      "f1-score": 0.3333333333333333,
+      "support": 7.0
+    },
+    "high": {
+      "precision": 0.84,
+      "recall": 0.7241379310344828,
+      "f1-score": 0.7777777777777778,
+      "support": 29.0
+    },
+    "accuracy": 0.6666666666666666,
+    "macro avg": {
+      "precision": 0.3709090909090909,
+      "recall": 0.3842364532019704,
+      "f1-score": 0.3703703703703704,
+      "support": 36.0
+    },
+    "weighted avg": {
+      "precision": 0.7296969696969697,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.691358024691358,
+      "support": 36.0
+    }
+  },
+  "actual_vs_predicted_counts": {
+    "actual": {
+      "high": 29,
+      "medium": 7
+    },
+    "predicted": {
+      "high": 25,
+      "medium": 11
+    }
+  },
+  "provenance_breakdown": {
+    "real": {
+      "count": 8,
+      "accuracy": 0.5,
+      "macro_f1": 0.3333,
+      "urgency_mae": 0.5
+    },
+    "synthetic": {
+      "count": 2,
+      "accuracy": 0.5,
+      "macro_f1": 0.3333,
+      "urgency_mae": 0.5
+    },
+    "synthetic_realistic": {
+      "count": 26,
+      "accuracy": 0.7308,
+      "macro_f1": 0.641,
+      "urgency_mae": 0.2692
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "nyc_311": {
+    "dataset": "NYC 311 (English public civic requests)",
+    "csv_path": "d:\\Desktop\\smart_city_ai\\ML\\datasets\\processed\\nyc311_clean.csv",
+    "model": "Word+Char TF-IDF + LogisticRegression(C=0.5, class_weight='balanced')",
+    "counts": {
+      "train": 291,
+      "validation": 37,
+      "test": 38,
+      "total": 366
+    },
+    "validation_macro_f1": 1.0,
+    "test_metrics": {
+      "accuracy": 0.9737,
+      "accuracy_pct": 97.37,
+      "macro_precision": 0.7882,
+      "macro_recall": 0.8,
+      "macro_f1": 0.7939,
+      "weighted_precision": 0.9489,
+      "weighted_recall": 0.9737,
+      "weighted_f1": 0.9609
+    },
+    "labels": [
+      "Drainage Problem",
+      "Garbage Issue",
+      "Road Damage",
+      "Street Light Failure",
+      "Water Leakage"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        16,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        11,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ],
+    "classification_report": {
+      "Drainage Problem": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1.0
+      },
+      "Garbage Issue": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 8.0
+      },
+      "Road Damage": {
+        "precision": 0.9411764705882353,
+        "recall": 1.0,
+        "f1-score": 0.9696969696969697,
+        "support": 16.0
+      },
+      "Street Light Failure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 11.0
+      },
+      "Water Leakage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "accuracy": 0.9736842105263158,
+      "macro avg": {
+        "precision": 0.7882352941176471,
+        "recall": 0.8,
+        "f1-score": 0.793939393939394,
+        "support": 38.0
+      },
+      "weighted avg": {
+        "precision": 0.9489164086687307,
+        "recall": 0.9736842105263158,
+        "f1-score": 0.9609250398724083,
+        "support": 38.0
+      }
+    }
+  },
+  "civicdex": {
+    "dataset": "CivicDex (Tamil/Tanglish/EN/code-mixed)",
+    "csv_path": "d:\\Desktop\\smart_city_ai\\ML\\datasets\\processed\\civicdex_clean.csv",
+    "model": "Word+Char TF-IDF + LogisticRegression(C=0.5, class_weight='balanced')",
+    "counts": {
+      "train": 315,
+      "validation": 33,
+      "test": 36,
+      "total": 384
+    },
+    "validation_macro_f1": 0.9713,
+    "test_metrics": {
+      "accuracy": 0.9444,
+      "accuracy_pct": 94.44,
+      "macro_precision": 0.9692,
+      "macro_recall": 0.9381,
+      "macro_f1": 0.9498,
+      "weighted_precision": 0.953,
+      "weighted_recall": 0.9444,
+      "weighted_f1": 0.9444
+    },
+    "labels": [
+      "Drainage Problem",
+      "Garbage Issue",
+      "Road Damage",
+      "Street Light Failure",
+      "Water Leakage"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        6,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        11
+      ]
+    ],
+    "classification_report": {
+      "Drainage Problem": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "Garbage Issue": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "Road Damage": {
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1-score": 0.9090909090909091,
+        "support": 6.0
+      },
+      "Street Light Failure": {
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.9230769230769231,
+        "support": 7.0
+      },
+      "Water Leakage": {
+        "precision": 0.8461538461538461,
+        "recall": 1.0,
+        "f1-score": 0.9166666666666666,
+        "support": 11.0
+      },
+      "accuracy": 0.9444444444444444,
+      "macro avg": {
+        "precision": 0.9692307692307691,
+        "recall": 0.9380952380952381,
+        "f1-score": 0.9497668997668999,
+        "support": 36.0
+      },
+      "weighted avg": {
+        "precision": 0.9529914529914529,
+        "recall": 0.9444444444444444,
+        "f1-score": 0.9444282569282569,
+        "support": 36.0
+      }
+    }
+  }
+}

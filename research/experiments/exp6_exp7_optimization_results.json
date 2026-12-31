@@ -1,0 +1,286 @@
+{
+  "solver_backend": "scipy_milp_highs",
+  "solver_fallback_reason": "OSError: [WinError 4551] An Application Control policy has blocked this file",
+  "simulation_disclaimer": "Complaint identities, departments, and actual/predicted urgencies come directly from the held-out CivicDex test split (exp4_urgency_test_predictions.csv, n=36). Spatial coordinates (10 km x 10 km grid), depot locations (5 specialized + 2 mobile crews), service durations, shift time budgets, and SLA penalties are deterministic simulated operational benchmark constraints (seed=42).",
+  "input_dataset": "D:\\Desktop\\smart_city_ai\\research\\experiments\\exp4_urgency_test_predictions.csv",
+  "num_complaints": 36,
+  "num_crews": 7,
+  "department_demand": {
+    "Street Light Failure": 7,
+    "Water Leakage": 11,
+    "Drainage Problem": 6,
+    "Garbage Issue": 6,
+    "Road Damage": 6
+  },
+  "urgency_mae_on_test_set": 0.3333,
+  "unserved_penalty_weights": {
+    "0": 10.0,
+    "1": 25.0,
+    "2": 60.0
+  },
+  "scenarios": [
+    {
+      "scenario": "tight_shift",
+      "label": "Tight (cap=3/crew, 150 min/crew)",
+      "cap_per_crew": 3,
+      "time_budget_min": 150.0,
+      "methods": {
+        "priority_greedy_predicted_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 21,
+          "served_complaints": 20,
+          "unserved_complaints": 16,
+          "total_high_priority": 29,
+          "high_priority_served": 17,
+          "delayed_or_unserved_high_priority": 12,
+          "travel_distance_cost": 73.7651,
+          "unserved_penalty_cost": 820.0,
+          "total_objective_cost": 893.7651,
+          "total_crew_minutes_used": 934.3,
+          "resource_utilisation_pct": 95.24,
+          "execution_time_sec": 7.8e-05
+        },
+        "priority_greedy_actual_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 21,
+          "served_complaints": 19,
+          "unserved_complaints": 17,
+          "total_high_priority": 29,
+          "high_priority_served": 19,
+          "delayed_or_unserved_high_priority": 10,
+          "travel_distance_cost": 77.8995,
+          "unserved_penalty_cost": 775.0,
+          "total_objective_cost": 852.8995,
+          "total_crew_minutes_used": 891.7,
+          "resource_utilisation_pct": 90.48,
+          "execution_time_sec": 3.8e-05
+        },
+        "exact_milp_predicted_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 21,
+          "served_complaints": 20,
+          "unserved_complaints": 16,
+          "total_high_priority": 29,
+          "high_priority_served": 16,
+          "delayed_or_unserved_high_priority": 13,
+          "travel_distance_cost": 74.9485,
+          "unserved_penalty_cost": 855.0,
+          "total_objective_cost": 929.9485,
+          "total_crew_minutes_used": 967.85,
+          "resource_utilisation_pct": 95.24,
+          "execution_time_sec": 0.015795
+        },
+        "exact_milp_actual_urgency_reference": {
+          "total_complaints": 36,
+          "total_capacity": 21,
+          "served_complaints": 20,
+          "unserved_complaints": 16,
+          "total_high_priority": 29,
+          "high_priority_served": 20,
+          "delayed_or_unserved_high_priority": 9,
+          "travel_distance_cost": 62.1479,
+          "unserved_penalty_cost": 715.0,
+          "total_objective_cost": 777.1479,
+          "total_crew_minutes_used": 909.44,
+          "resource_utilisation_pct": 95.24,
+          "execution_time_sec": 0.005153
+        }
+      },
+      "deltas": {
+        "urgency_error_cost_increase_milp": 152.8006,
+        "urgency_error_cost_increase_pct": 19.66,
+        "urgency_error_high_priority_lost_milp": 4,
+        "greedy_minus_milp_cost_predicted": -36.1834,
+        "greedy_minus_milp_cost_actual": 75.7516
+      }
+    },
+    {
+      "scenario": "moderate_shift",
+      "label": "Moderate (cap=4/crew, 210 min/crew)",
+      "cap_per_crew": 4,
+      "time_budget_min": 210.0,
+      "methods": {
+        "priority_greedy_predicted_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 28,
+          "served_complaints": 26,
+          "unserved_complaints": 10,
+          "total_high_priority": 29,
+          "high_priority_served": 21,
+          "delayed_or_unserved_high_priority": 8,
+          "travel_distance_cost": 107.0788,
+          "unserved_penalty_cost": 530.0,
+          "total_objective_cost": 637.0788,
+          "total_crew_minutes_used": 1260.24,
+          "resource_utilisation_pct": 92.86,
+          "execution_time_sec": 4e-05
+        },
+        "priority_greedy_actual_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 28,
+          "served_complaints": 27,
+          "unserved_complaints": 9,
+          "total_high_priority": 29,
+          "high_priority_served": 25,
+          "delayed_or_unserved_high_priority": 4,
+          "travel_distance_cost": 108.8783,
+          "unserved_penalty_cost": 365.0,
+          "total_objective_cost": 473.8783,
+          "total_crew_minutes_used": 1290.63,
+          "resource_utilisation_pct": 96.43,
+          "execution_time_sec": 2.8e-05
+        },
+        "exact_milp_predicted_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 28,
+          "served_complaints": 26,
+          "unserved_complaints": 10,
+          "total_high_priority": 29,
+          "high_priority_served": 22,
+          "delayed_or_unserved_high_priority": 7,
+          "travel_distance_cost": 108.0937,
+          "unserved_penalty_cost": 495.0,
+          "total_objective_cost": 603.0937,
+          "total_crew_minutes_used": 1303.28,
+          "resource_utilisation_pct": 92.86,
+          "execution_time_sec": 0.011816
+        },
+        "exact_milp_actual_urgency_reference": {
+          "total_complaints": 36,
+          "total_capacity": 28,
+          "served_complaints": 27,
+          "unserved_complaints": 9,
+          "total_high_priority": 29,
+          "high_priority_served": 27,
+          "delayed_or_unserved_high_priority": 2,
+          "travel_distance_cost": 105.6007,
+          "unserved_penalty_cost": 295.0,
+          "total_objective_cost": 400.6007,
+          "total_crew_minutes_used": 1315.8,
+          "resource_utilisation_pct": 96.43,
+          "execution_time_sec": 0.011881
+        }
+      },
+      "deltas": {
+        "urgency_error_cost_increase_milp": 202.493,
+        "urgency_error_cost_increase_pct": 50.55,
+        "urgency_error_high_priority_lost_milp": 5,
+        "greedy_minus_milp_cost_predicted": 33.9851,
+        "greedy_minus_milp_cost_actual": 73.2776
+      }
+    },
+    {
+      "scenario": "relaxed_shift",
+      "label": "Relaxed (cap=6/crew, 300 min/crew)",
+      "cap_per_crew": 6,
+      "time_budget_min": 300.0,
+      "methods": {
+        "priority_greedy_predicted_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 42,
+          "served_complaints": 34,
+          "unserved_complaints": 2,
+          "total_high_priority": 29,
+          "high_priority_served": 28,
+          "delayed_or_unserved_high_priority": 1,
+          "travel_distance_cost": 144.3003,
+          "unserved_penalty_cost": 85.0,
+          "total_objective_cost": 229.3003,
+          "total_crew_minutes_used": 1663.9,
+          "resource_utilisation_pct": 80.95,
+          "execution_time_sec": 7.1e-05
+        },
+        "priority_greedy_actual_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 42,
+          "served_complaints": 34,
+          "unserved_complaints": 2,
+          "total_high_priority": 29,
+          "high_priority_served": 29,
+          "delayed_or_unserved_high_priority": 0,
+          "travel_distance_cost": 135.2627,
+          "unserved_penalty_cost": 50.0,
+          "total_objective_cost": 185.2627,
+          "total_crew_minutes_used": 1641.79,
+          "resource_utilisation_pct": 80.95,
+          "execution_time_sec": 4.9e-05
+        },
+        "exact_milp_predicted_urgency": {
+          "total_complaints": 36,
+          "total_capacity": 42,
+          "served_complaints": 36,
+          "unserved_complaints": 0,
+          "total_high_priority": 29,
+          "high_priority_served": 29,
+          "delayed_or_unserved_high_priority": 0,
+          "travel_distance_cost": 143.5875,
+          "unserved_penalty_cost": 0.0,
+          "total_objective_cost": 143.5875,
+          "total_crew_minutes_used": 1746.76,
+          "resource_utilisation_pct": 85.71,
+          "execution_time_sec": 0.00875
+        },
+        "exact_milp_actual_urgency_reference": {
+          "total_complaints": 36,
+          "total_capacity": 42,
+          "served_complaints": 36,
+          "unserved_complaints": 0,
+          "total_high_priority": 29,
+          "high_priority_served": 29,
+          "delayed_or_unserved_high_priority": 0,
+          "travel_distance_cost": 143.5875,
+          "unserved_penalty_cost": 0.0,
+          "total_objective_cost": 143.5875,
+          "total_crew_minutes_used": 1746.76,
+          "resource_utilisation_pct": 85.71,
+          "execution_time_sec": 0.009876
+        }
+      },
+      "deltas": {
+        "urgency_error_cost_increase_milp": 0.0,
+        "urgency_error_cost_increase_pct": 0.0,
+        "urgency_error_high_priority_lost_milp": 0,
+        "greedy_minus_milp_cost_predicted": 85.7128,
+        "greedy_minus_milp_cost_actual": 41.6752
+      }
+    }
+  ],
+  "average_across_scenarios": {
+    "priority_greedy_predicted_urgency": {
+      "high_priority_served": 22.0,
+      "delayed_or_unserved_high_priority": 7.0,
+      "total_objective_cost": 586.7147,
+      "travel_distance_cost": 108.3814,
+      "resource_utilisation_pct": 89.6833,
+      "unserved_complaints": 9.3333,
+      "execution_time_sec": 0.0001
+    },
+    "priority_greedy_actual_urgency": {
+      "high_priority_served": 24.3333,
+      "delayed_or_unserved_high_priority": 4.6667,
+      "total_objective_cost": 504.0135,
+      "travel_distance_cost": 107.3468,
+      "resource_utilisation_pct": 89.2867,
+      "unserved_complaints": 9.3333,
+      "execution_time_sec": 0.0
+    },
+    "exact_milp_predicted_urgency": {
+      "high_priority_served": 22.3333,
+      "delayed_or_unserved_high_priority": 6.6667,
+      "total_objective_cost": 558.8766,
+      "travel_distance_cost": 108.8766,
+      "resource_utilisation_pct": 91.27,
+      "unserved_complaints": 8.6667,
+      "execution_time_sec": 0.0121
+    },
+    "exact_milp_actual_urgency_reference": {
+      "high_priority_served": 25.3333,
+      "delayed_or_unserved_high_priority": 3.6667,
+      "total_objective_cost": 440.4454,
+      "travel_distance_cost": 103.7787,
+      "resource_utilisation_pct": 92.46,
+      "unserved_complaints": 8.3333,
+      "execution_time_sec": 0.009
+    }
+  }
+}

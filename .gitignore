@@ -29,6 +29,8 @@ ML/models/nlp/*.joblib
 *.webm
 *.m4a
 backend/uploads/complaints/voice/
+research/experiments/rdd2022/.yolo_pkgs/
+research/experiments/rdd2022/yolov8_runs/
 
 # Environment variables (never commit real secrets)
 .env

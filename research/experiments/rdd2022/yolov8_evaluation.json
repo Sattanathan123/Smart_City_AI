@@ -1,0 +1,109 @@
+{
+  "status": "COMPLETED_LOCAL_CPU",
+  "device": "CPU (8 threads)",
+  "seed": 42,
+  "epochs": 10,
+  "batch": 8,
+  "imgsz": 416,
+  "pretrained_weights": "yolov8s.pt",
+  "pretrained_origin": "COCO",
+  "trained_checkpoint": "D:\\Desktop\\smart_city_ai\\research\\experiments\\rdd2022\\yolov8_runs\\train_stratified\\weights\\best.pt",
+  "model_size_mb": 21.44,
+  "training_time_sec": 884.71,
+  "torch_version": "2.16.0+cpu",
+  "country_stratified_test": {
+    "split": "country_stratified_test",
+    "model": "yolov8s.pt",
+    "pretrained_origin": "COCO (fine-tuned on RDD2022 country-stratified train split)",
+    "mAP_50": 0.1809,
+    "mAP_50_95": 0.0759,
+    "precision": 0.2093,
+    "recall": 0.358,
+    "inference_latency_ms_per_image": 96.32,
+    "training_time_sec": 884.71,
+    "model_size_mb": 21.44,
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "D00_longitudinal_crack",
+        "precision": 0.2083,
+        "recall": 0.4524,
+        "ap50": 0.2055,
+        "ap50_95": 0.0802
+      },
+      {
+        "class_id": 1,
+        "class_name": "D10_transverse_crack",
+        "precision": 0.2497,
+        "recall": 0.5652,
+        "ap50": 0.2355,
+        "ap50_95": 0.0808
+      },
+      {
+        "class_id": 2,
+        "class_name": "D20_alligator_crack",
+        "precision": 0.1992,
+        "recall": 0.2143,
+        "ap50": 0.1411,
+        "ap50_95": 0.0492
+      },
+      {
+        "class_id": 3,
+        "class_name": "D40_pothole",
+        "precision": 0.1802,
+        "recall": 0.2,
+        "ap50": 0.1415,
+        "ap50_95": 0.0934
+      }
+    ]
+  },
+  "cross_country_test": {
+    "split": "cross_country_test",
+    "model": "yolov8s.pt",
+    "pretrained_origin": "COCO (fine-tuned on RDD2022 country-stratified train split)",
+    "mAP_50": 0.2591,
+    "mAP_50_95": 0.1256,
+    "precision": 0.3537,
+    "recall": 0.317,
+    "inference_latency_ms_per_image": 113.53,
+    "training_time_sec": 884.71,
+    "model_size_mb": 21.44,
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "D00_longitudinal_crack",
+        "precision": 0.1796,
+        "recall": 0.3333,
+        "ap50": 0.1762,
+        "ap50_95": 0.0592
+      },
+      {
+        "class_id": 1,
+        "class_name": "D10_transverse_crack",
+        "precision": 0.3866,
+        "recall": 0.3604,
+        "ap50": 0.348,
+        "ap50_95": 0.1477
+      },
+      {
+        "class_id": 2,
+        "class_name": "D20_alligator_crack",
+        "precision": 0.2821,
+        "recall": 0.1765,
+        "ap50": 0.1597,
+        "ap50_95": 0.0995
+      },
+      {
+        "class_id": 3,
+        "class_name": "D40_pothole",
+        "precision": 0.5663,
+        "recall": 0.3977,
+        "ap50": 0.3526,
+        "ap50_95": 0.196
+      }
+    ]
+  },
+  "faster_rcnn_r50_fpn": {
+    "status": "NOT_RUN (CPU budget)"
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "model": "early_fusion",
+  "classes": [
+    "highway",
+    "rural",
+    "suburban",
+    "urban"
+  ],
+  "aggregate": {
+    "accuracy": {
+      "mean": 0.8054,
+      "std": 0.0125
+    },
+    "macro_precision": {
+      "mean": 0.8116,
+      "std": 0.0154
+    },
+    "macro_recall": {
+      "mean": 0.7962,
+      "std": 0.024
+    },
+    "macro_f1": {
+      "mean": 0.7965,
+      "std": 0.0266
+    },
+    "weighted_f1": {
+      "mean": 0.8057,
+      "std": 0.0132
+    },
+    "training_duration_sec": {
+      "mean": 43.7227,
+      "std": 13.8731
+    },
+    "inference_latency_ms_per_sample": {
+      "mean": 0.3973,
+      "std": 0.0127
+    },
+    "num_parameters": 122500
+  },
+  "seed_runs": [
+    {
+      "accuracy": 0.8156,
+      "macro_precision": 0.8238,
+      "macro_recall": 0.8238,
+      "macro_f1": 0.8212,
+      "weighted_f1": 0.8169,
+      "confusion_matrix": [
+        [
+          22,
+          0,
+          4,
+          1
+        ],
+        [
+          2,
+          21,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          110,
+          16
+        ],
+        [
+          3,
+          2,
+          34,
+          139
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.7586,
+          "recall": 0.8148,
+          "f1": 0.7857,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.913,
+          "recall": 0.84,
+          "f1": 0.875,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.7383,
+          "recall": 0.8594,
+          "f1": 0.7942,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.8854,
+          "recall": 0.7809,
+          "f1": 0.8299,
+          "support": 178
+        }
+      },
+      "seed": 42,
+      "best_epoch": 12,
+      "epochs_run": 17,
+      "best_val_macro_f1": 0.7901,
+      "training_duration_sec": 57.688,
+      "inference_latency_ms_per_sample": 0.3867,
+      "num_parameters": 122500
+    },
+    {
+      "accuracy": 0.8128,
+      "macro_precision": 0.8211,
+      "macro_recall": 0.7995,
+      "macro_f1": 0.8087,
+      "weighted_f1": 0.813,
+      "confusion_matrix": [
+        [
+          23,
+          0,
+          3,
+          1
+        ],
+        [
+          1,
+          18,
+          5,
+          1
+        ],
+        [
+          2,
+          0,
+          101,
+          25
+        ],
+        [
+          2,
+          3,
+          24,
+          149
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.8214,
+          "recall": 0.8519,
+          "f1": 0.8364,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.8571,
+          "recall": 0.72,
+          "f1": 0.7826,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.7594,
+          "recall": 0.7891,
+          "f1": 0.7739,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.8466,
+          "recall": 0.8371,
+          "f1": 0.8418,
+          "support": 178
+        }
+      },
+      "seed": 123,
+      "best_epoch": 10,
+      "epochs_run": 15,
+      "best_val_macro_f1": 0.781,
+      "training_duration_sec": 48.674,
+      "inference_latency_ms_per_sample": 0.4152,
+      "num_parameters": 122500
+    },
+    {
+      "accuracy": 0.7877,
+      "macro_precision": 0.7899,
+      "macro_recall": 0.7654,
+      "macro_f1": 0.7595,
+      "weighted_f1": 0.7871,
+      "confusion_matrix": [
+        [
+          25,
+          0,
+          2,
+          0
+        ],
+        [
+          3,
+          14,
+          8,
+          0
+        ],
+        [
+          3,
+          0,
+          96,
+          29
+        ],
+        [
+          8,
+          1,
+          22,
+          147
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.641,
+          "recall": 0.9259,
+          "f1": 0.7576,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.9333,
+          "recall": 0.56,
+          "f1": 0.7,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.8352,
+          "recall": 0.8258,
+          "f1": 0.8305,
+          "support": 178
+        }
+      },
+      "seed": 2026,
+      "best_epoch": 3,
+      "epochs_run": 8,
+      "best_val_macro_f1": 0.7581,
+      "training_duration_sec": 24.806,
+      "inference_latency_ms_per_sample": 0.3899,
+      "num_parameters": 122500
+    }
+  ],
+  "seed0_history": {
+    "epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "train_loss": [
+      1.13274,
+      0.52734,
+      0.40342,
+      0.33001,
+      0.25717,
+      0.23123,
+      0.17308,
+      0.11269,
+      0.0819,
+      0.05273,
+      0.02383,
+      0.00892,
+      0.00337,
+      0.0044,
+      0.00091,
+      0.00073,
+      0.00063
+    ],
+    "val_macro_f1": [
+      0.67836,
+      0.7532,
+      0.69611,
+      0.75894,
+      0.75131,
+      0.75154,
+      0.76354,
+      0.76751,
+      0.75589,
+      0.78245,
+      0.78251,
+      0.79007,
+      0.7888,
+      0.77709,
+      0.77149,
+      0.76969,
+      0.7665
+    ]
+  }
+}

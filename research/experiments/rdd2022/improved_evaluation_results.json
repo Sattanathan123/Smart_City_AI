@@ -1,0 +1,346 @@
+{
+  "diagnosis": {
+    "total_v1_predictions": 458,
+    "total_gt_boxes": 75,
+    "oracle_proposal_recall_iou50": 0.1733,
+    "oracle_proposal_hits_iou50": 13,
+    "oracle_proposal_recall_iou30": 0.5067,
+    "oracle_proposal_hits_iou30": 38,
+    "mean_best_proposal_iou": 0.3042,
+    "oracle_hits_iou50_by_class": {
+      "D00": {
+        "hits": 3,
+        "gt": 21
+      },
+      "D10": {
+        "hits": 1,
+        "gt": 14
+      },
+      "D20": {
+        "hits": 7,
+        "gt": 17
+      },
+      "D40": {
+        "hits": 2,
+        "gt": 23
+      }
+    },
+    "misclassified_but_localized_iou50": [
+      {
+        "img_id": "India_001877",
+        "country": "India",
+        "gt_code": "D20",
+        "pred_code": "D10",
+        "score": 0.2792,
+        "iou": 0.5397,
+        "gt_box": [
+          4.0,
+          486.0,
+          213.0,
+          720.0
+        ],
+        "pred_box": [
+          0.0,
+          546.8,
+          172.8,
+          705.2
+        ]
+      },
+      {
+        "img_id": "India_009245",
+        "country": "India",
+        "gt_code": "D20",
+        "pred_code": "D00",
+        "score": 0.3678,
+        "iou": 0.6681,
+        "gt_box": [
+          11.0,
+          512.0,
+          195.0,
+          711.0
+        ],
+        "pred_box": [
+          0.0,
+          546.8,
+          172.8,
+          705.2
+        ]
+      },
+      {
+        "img_id": "Japan_005494",
+        "country": "Japan",
+        "gt_code": "D20",
+        "pred_code": "D00",
+        "score": 0.3696,
+        "iou": 0.7253,
+        "gt_box": [
+          256.0,
+          460.0,
+          405.0,
+          594.0
+        ],
+        "pred_box": [
+          240.0,
+          456.0,
+          384.0,
+          588.0
+        ]
+      }
+    ],
+    "predictions_by_country": {
+      "India": 220,
+      "Japan": 134,
+      "Czech": 104
+    },
+    "background_fp_by_country": {
+      "India": 218,
+      "Japan": 133,
+      "Czech": 104
+    },
+    "gt_boxes_by_country": {
+      "Japan": 25,
+      "China_MotorBike": 22,
+      "India": 16,
+      "China_Drone": 10,
+      "Czech": 2
+    },
+    "strict_ap_v1_no_floor_artifact": {
+      "D00": {
+        "strict_ap50": 0.0,
+        "tp_total_any_thr": 0,
+        "gt_boxes": 21
+      },
+      "D10": {
+        "strict_ap50": 0.0,
+        "tp_total_any_thr": 0,
+        "gt_boxes": 14
+      },
+      "D20": {
+        "strict_ap50": 0.0,
+        "tp_total_any_thr": 0,
+        "gt_boxes": 17
+      },
+      "D40": {
+        "strict_ap50": 0.0,
+        "tp_total_any_thr": 0,
+        "gt_boxes": 23
+      }
+    }
+  },
+  "improved_v2_cross_country": {
+    "split": "original_cross_country",
+    "model": "improved_xgb_region_detector_v2 (78-dim + hard-neg mining + dense proposals + NMS)",
+    "train_regions": 1734,
+    "val_tuned_conf_threshold": 0.3,
+    "val_best_macro_f1": 0.0,
+    "oracle_proposal_recall_v2_iou50": 0.2,
+    "mAP_50_strict": 0.0,
+    "mAP_50_95_strict": 0.0,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "total_test_predictions": 472,
+    "training_duration_sec": 1.27,
+    "inference_latency_ms_per_image": 105.24,
+    "model_size_kb": 0.0,
+    "per_class": [
+      {
+        "code": "D00",
+        "gt_boxes": 21,
+        "tp": 0,
+        "fp": 149,
+        "fn": 21,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      {
+        "code": "D10",
+        "gt_boxes": 14,
+        "tp": 0,
+        "fp": 124,
+        "fn": 14,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      {
+        "code": "D20",
+        "gt_boxes": 17,
+        "tp": 0,
+        "fp": 62,
+        "fn": 17,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      {
+        "code": "D40",
+        "gt_boxes": 23,
+        "tp": 0,
+        "fp": 137,
+        "fn": 23,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      }
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        21
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        14
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        17
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        22
+      ],
+      [
+        149,
+        123,
+        62,
+        137,
+        0
+      ]
+    ]
+  },
+  "improved_v2_country_stratified": {
+    "split": "country_stratified",
+    "model": "improved_xgb_region_detector_v2 (78-dim + hard-neg mining + dense proposals + NMS)",
+    "train_regions": 1586,
+    "val_tuned_conf_threshold": 0.3,
+    "val_best_macro_f1": 0.0,
+    "oracle_proposal_recall_v2_iou50": 0.1818,
+    "mAP_50_strict": 0.0,
+    "mAP_50_95_strict": 0.0,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "total_test_predictions": 1,
+    "training_duration_sec": 1.57,
+    "inference_latency_ms_per_image": 109.68,
+    "model_size_kb": 1565.52,
+    "per_class": [
+      {
+        "code": "D00",
+        "gt_boxes": 42,
+        "tp": 0,
+        "fp": 0,
+        "fn": 42,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      {
+        "code": "D10",
+        "gt_boxes": 23,
+        "tp": 0,
+        "fp": 0,
+        "fn": 23,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      {
+        "code": "D20",
+        "gt_boxes": 14,
+        "tp": 0,
+        "fp": 1,
+        "fn": 14,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      {
+        "code": "D40",
+        "gt_boxes": 20,
+        "tp": 0,
+        "fp": 0,
+        "fn": 20,
+        "tp_any_thr": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      }
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        42
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        23
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        14
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        20
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    ]
+  }
+}

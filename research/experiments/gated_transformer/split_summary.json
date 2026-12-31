@@ -1,0 +1,78 @@
+{
+  "raw_shard_rows": 3403,
+  "raw_null_counts_excluding_image": {
+    "id": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "compass_angle": 0,
+    "captured_at": 0,
+    "is_pano": 0,
+    "width": 0,
+    "height": 0,
+    "region": 0,
+    "sequence": 0,
+    "scene_description": 0,
+    "setting": 0,
+    "weather": 0,
+    "time_of_day": 0,
+    "road_type": 0,
+    "infrastructure": 0,
+    "vqa": 0
+  },
+  "duplicate_images_removed": 0,
+  "invalid_images_removed": 0,
+  "missing_text_removed": 0,
+  "missing_target_removed": 0,
+  "raw_target_class_counts": {
+    "urban": 1650,
+    "suburban": 1186,
+    "highway": 243,
+    "rural": 240,
+    "forest": 29,
+    "mountain": 25,
+    "coastal": 23,
+    "desert": 6,
+    "unknown": 1
+  },
+  "selected_classes": [
+    "highway",
+    "rural",
+    "suburban",
+    "urban"
+  ],
+  "total_clean_paired_samples": 2400,
+  "unique_sequence_groups": 1826,
+  "sequence_leakage_verified_zero": true,
+  "splits": {
+    "train": {
+      "count": 1682,
+      "unique_groups": 1259,
+      "class_dist": {
+        "highway": 120,
+        "rural": 127,
+        "suburban": 605,
+        "urban": 830
+      }
+    },
+    "val": {
+      "count": 360,
+      "unique_groups": 284,
+      "class_dist": {
+        "highway": 26,
+        "rural": 27,
+        "suburban": 124,
+        "urban": 183
+      }
+    },
+    "test": {
+      "count": 358,
+      "unique_groups": 283,
+      "class_dist": {
+        "highway": 27,
+        "rural": 25,
+        "suburban": 128,
+        "urban": 178
+      }
+    }
+  }
+}

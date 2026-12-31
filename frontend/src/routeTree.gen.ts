@@ -9,93 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AiConflictRouteImport } from './routes/ai-conflict'
-import { Route as AnalyticsRouteImport } from './routes/analytics'
-import { Route as AuditLogsRouteImport } from './routes/audit-logs'
-import { Route as CitizenRouteImport } from './routes/citizen'
-import { Route as ConflictHeatmapRouteImport } from './routes/conflict-heatmap'
-import { Route as GisMapRouteImport } from './routes/gis-map'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as MapRouteImport } from './routes/map'
-import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as OfficerRouteImport } from './routes/officer'
-import { Route as ProjectsRouteImport } from './routes/projects'
-import { Route as ResourceOptimizationRouteImport } from './routes/resource-optimization'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WeatherRiskRouteImport } from './routes/weather-risk'
-import { Route as AdminGisMapRouteImport } from './routes/admin/gis-map'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ResourceOptimizationRouteImport } from './routes/resource-optimization'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as OfficerRouteImport } from './routes/officer'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as GisMapRouteImport } from './routes/gis-map'
+import { Route as ConflictHeatmapRouteImport } from './routes/conflict-heatmap'
+import { Route as CitizenRouteImport } from './routes/citizen'
+import { Route as AuditLogsRouteImport } from './routes/audit-logs'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as AiConflictRouteImport } from './routes/ai-conflict'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as OfficerGisMapRouteImport } from './routes/officer/gis-map'
+import { Route as AdminGisMapRouteImport } from './routes/admin/gis-map'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AiConflictRoute = AiConflictRouteImport.update({
-  id: '/ai-conflict',
-  path: '/ai-conflict',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AnalyticsRoute = AnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuditLogsRoute = AuditLogsRouteImport.update({
-  id: '/audit-logs',
-  path: '/audit-logs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CitizenRoute = CitizenRouteImport.update({
-  id: '/citizen',
-  path: '/citizen',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConflictHeatmapRoute = ConflictHeatmapRouteImport.update({
-  id: '/conflict-heatmap',
-  path: '/conflict-heatmap',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GisMapRoute = GisMapRouteImport.update({
-  id: '/gis-map',
-  path: '/gis-map',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MapRoute = MapRouteImport.update({
-  id: '/map',
-  path: '/map',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotificationsRoute = NotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OfficerRoute = OfficerRouteImport.update({
-  id: '/officer',
-  path: '/officer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsRoute = ProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResourceOptimizationRoute = ResourceOptimizationRouteImport.update({
-  id: '/resource-optimization',
-  path: '/resource-optimization',
+const WeatherRiskRoute = WeatherRiskRouteImport.update({
+  id: '/weather-risk',
+  path: '/weather-risk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -103,20 +38,85 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WeatherRiskRoute = WeatherRiskRouteImport.update({
-  id: '/weather-risk',
-  path: '/weather-risk',
+const ResourceOptimizationRoute = ResourceOptimizationRouteImport.update({
+  id: '/resource-optimization',
+  path: '/resource-optimization',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminGisMapRoute = AdminGisMapRouteImport.update({
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfficerRoute = OfficerRouteImport.update({
+  id: '/officer',
+  path: '/officer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GisMapRoute = GisMapRouteImport.update({
   id: '/gis-map',
   path: '/gis-map',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConflictHeatmapRoute = ConflictHeatmapRouteImport.update({
+  id: '/conflict-heatmap',
+  path: '/conflict-heatmap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitizenRoute = CitizenRouteImport.update({
+  id: '/citizen',
+  path: '/citizen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditLogsRoute = AuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiConflictRoute = AiConflictRouteImport.update({
+  id: '/ai-conflict',
+  path: '/ai-conflict',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OfficerGisMapRoute = OfficerGisMapRouteImport.update({
   id: '/gis-map',
   path: '/gis-map',
   getParentRoute: () => OfficerRoute,
+} as any)
+const AdminGisMapRoute = AdminGisMapRouteImport.update({
+  id: '/gis-map',
+  path: '/gis-map',
+  getParentRoute: () => AdminRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -264,102 +264,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ai-conflict': {
-      id: '/ai-conflict'
-      path: '/ai-conflict'
-      fullPath: '/ai-conflict'
-      preLoaderRoute: typeof AiConflictRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/analytics': {
-      id: '/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AnalyticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/audit-logs': {
-      id: '/audit-logs'
-      path: '/audit-logs'
-      fullPath: '/audit-logs'
-      preLoaderRoute: typeof AuditLogsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/citizen': {
-      id: '/citizen'
-      path: '/citizen'
-      fullPath: '/citizen'
-      preLoaderRoute: typeof CitizenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/conflict-heatmap': {
-      id: '/conflict-heatmap'
-      path: '/conflict-heatmap'
-      fullPath: '/conflict-heatmap'
-      preLoaderRoute: typeof ConflictHeatmapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gis-map': {
-      id: '/gis-map'
-      path: '/gis-map'
-      fullPath: '/gis-map'
-      preLoaderRoute: typeof GisMapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/map': {
-      id: '/map'
-      path: '/map'
-      fullPath: '/map'
-      preLoaderRoute: typeof MapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications': {
-      id: '/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/officer': {
-      id: '/officer'
-      path: '/officer'
-      fullPath: '/officer'
-      preLoaderRoute: typeof OfficerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects': {
-      id: '/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof ProjectsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resource-optimization': {
-      id: '/resource-optimization'
-      path: '/resource-optimization'
-      fullPath: '/resource-optimization'
-      preLoaderRoute: typeof ResourceOptimizationRouteImport
+    '/weather-risk': {
+      id: '/weather-risk'
+      path: '/weather-risk'
+      fullPath: '/weather-risk'
+      preLoaderRoute: typeof WeatherRiskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -369,19 +278,103 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/weather-risk': {
-      id: '/weather-risk'
-      path: '/weather-risk'
-      fullPath: '/weather-risk'
-      preLoaderRoute: typeof WeatherRiskRouteImport
+    '/resource-optimization': {
+      id: '/resource-optimization'
+      path: '/resource-optimization'
+      fullPath: '/resource-optimization'
+      preLoaderRoute: typeof ResourceOptimizationRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/gis-map': {
-      id: '/admin/gis-map'
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/officer': {
+      id: '/officer'
+      path: '/officer'
+      fullPath: '/officer'
+      preLoaderRoute: typeof OfficerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gis-map': {
+      id: '/gis-map'
       path: '/gis-map'
-      fullPath: '/admin/gis-map'
-      preLoaderRoute: typeof AdminGisMapRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/gis-map'
+      preLoaderRoute: typeof GisMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conflict-heatmap': {
+      id: '/conflict-heatmap'
+      path: '/conflict-heatmap'
+      fullPath: '/conflict-heatmap'
+      preLoaderRoute: typeof ConflictHeatmapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/citizen': {
+      id: '/citizen'
+      path: '/citizen'
+      fullPath: '/citizen'
+      preLoaderRoute: typeof CitizenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audit-logs': {
+      id: '/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/audit-logs'
+      preLoaderRoute: typeof AuditLogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-conflict': {
+      id: '/ai-conflict'
+      path: '/ai-conflict'
+      fullPath: '/ai-conflict'
+      preLoaderRoute: typeof AiConflictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/officer/gis-map': {
       id: '/officer/gis-map'
@@ -389,6 +382,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/officer/gis-map'
       preLoaderRoute: typeof OfficerGisMapRouteImport
       parentRoute: typeof OfficerRoute
+    }
+    '/admin/gis-map': {
+      id: '/admin/gis-map'
+      path: '/gis-map'
+      fullPath: '/admin/gis-map'
+      preLoaderRoute: typeof AdminGisMapRouteImport
+      parentRoute: typeof AdminRoute
     }
   }
 }

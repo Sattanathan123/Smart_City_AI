@@ -1,0 +1,186 @@
+{
+  "model": "classical_region_detector_baseline (XGBoost + 46-dim descriptor + NMS)",
+  "audit": {
+    "train": {
+      "images": 180,
+      "corrupt_images": 0,
+      "missing_labels": 0,
+      "invalid_boxes": 0,
+      "empty_background_images": 2,
+      "total_boxes": 353,
+      "class_box_counts": {
+        "D00_longitudinal_crack": 177,
+        "D10_transverse_crack": 101,
+        "D20_alligator_crack": 37,
+        "D40_pothole": 38
+      },
+      "countries": {
+        "China_Drone": 105,
+        "China_MotorBike": 75
+      }
+    },
+    "valid": {
+      "images": 60,
+      "corrupt_images": 0,
+      "missing_labels": 0,
+      "invalid_boxes": 0,
+      "empty_background_images": 26,
+      "total_boxes": 81,
+      "class_box_counts": {
+        "D00_longitudinal_crack": 26,
+        "D10_transverse_crack": 17,
+        "D20_alligator_crack": 18,
+        "D40_pothole": 20
+      },
+      "countries": {
+        "India": 23,
+        "Japan": 15,
+        "Czech": 9,
+        "China_Drone": 7,
+        "China_MotorBike": 6
+      }
+    },
+    "test": {
+      "images": 60,
+      "corrupt_images": 0,
+      "missing_labels": 0,
+      "invalid_boxes": 0,
+      "empty_background_images": 22,
+      "total_boxes": 75,
+      "class_box_counts": {
+        "D00_longitudinal_crack": 21,
+        "D10_transverse_crack": 14,
+        "D20_alligator_crack": 17,
+        "D40_pothole": 23
+      },
+      "countries": {
+        "India": 23,
+        "Japan": 14,
+        "Czech": 9,
+        "China_Drone": 8,
+        "China_MotorBike": 6
+      }
+    },
+    "cross_split_sha256_duplicates": {
+      "train_valid": 0,
+      "train_test": 0,
+      "valid_test": 0
+    }
+  },
+  "test_summary": {
+    "mAP_50": 0.0099,
+    "mAP_50_95": 0.0099,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "conf_threshold_val_tuned": 0.25,
+    "inference_latency_ms_per_image": 38.98,
+    "training_duration_sec": 0.62,
+    "model_size_kb": 967.65,
+    "n_trees_per_class": 140,
+    "total_trees": 700,
+    "total_test_predictions": 458
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "code": "D00",
+      "class_name": "longitudinal_crack",
+      "gt_boxes": 21,
+      "tp": 0,
+      "fp": 235,
+      "fn": 21,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ap50": 0.0099,
+      "ap50_95": 0.0099
+    },
+    {
+      "class_id": 1,
+      "code": "D10",
+      "class_name": "transverse_crack",
+      "gt_boxes": 14,
+      "tp": 0,
+      "fp": 34,
+      "fn": 14,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ap50": 0.0099,
+      "ap50_95": 0.0099
+    },
+    {
+      "class_id": 2,
+      "code": "D20",
+      "class_name": "alligator_crack",
+      "gt_boxes": 17,
+      "tp": 0,
+      "fp": 78,
+      "fn": 17,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ap50": 0.0099,
+      "ap50_95": 0.0099
+    },
+    {
+      "class_id": 3,
+      "code": "D40",
+      "class_name": "pothole",
+      "gt_boxes": 23,
+      "tp": 0,
+      "fp": 111,
+      "fn": 23,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ap50": 0.0099,
+      "ap50_95": 0.0099
+    }
+  ],
+  "confusion_matrix_labels": [
+    "D00",
+    "D10",
+    "D20",
+    "D40",
+    "BG"
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0,
+      0,
+      21
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      14
+    ],
+    [
+      2,
+      1,
+      0,
+      0,
+      14
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      23
+    ],
+    [
+      233,
+      33,
+      78,
+      111,
+      0
+    ]
+  ]
+}

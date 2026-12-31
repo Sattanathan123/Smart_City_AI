@@ -1,0 +1,5 @@
+class_id,code,class_name,gt_boxes,tp,fp,fn,precision,recall,f1,ap50,ap50_95
+0,D00,longitudinal_crack,21,0,235,21,0.0,0.0,0.0,0.0099,0.0099
+1,D10,transverse_crack,14,0,34,14,0.0,0.0,0.0,0.0099,0.0099
+2,D20,alligator_crack,17,0,78,17,0.0,0.0,0.0,0.0099,0.0099
+3,D40,pothole,23,0,111,23,0.0,0.0,0.0,0.0099,0.0099

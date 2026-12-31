@@ -1,0 +1,44 @@
+# Reproducible YOLOv8s RDD2022 GPU Training Config (NOT RUN on CPU-only host)
+# Official dataset: https://doi.org/10.6084/m9.figshare.21431547 (CC BY 4.0)
+# Verified YOLO mirror: https://huggingface.co/datasets/dronefreak/RDD2022 (cc-by-sa-4.0)
+
+dataset:
+  repo: dronefreak/RDD2022
+  nc: 4
+  names:
+    0: D00_longitudinal_crack
+    1: D10_transverse_crack
+    2: D20_alligator_crack
+    3: D40_pothole
+  split_options:
+    - original_cross_country (shard_000..shard_008)
+    - country_stratified (research/experiments/rdd2022/country_stratified_split.json)
+
+model:
+  architecture: yolov8s.pt
+  pretrained_origin: COCO (must be clearly distinguished from RDD2022 fine-tuned weights)
+  imgsz: 640
+
+training:
+  epochs: 50
+  batch: 16
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  weight_decay: 0.0005
+  patience: 10
+  seed: 42
+  device: 0   # Requires NVIDIA GPU (>=8 GB VRAM; e.g., Colab T4 / Kaggle P100)
+  workers: 4
+
+evaluation:
+  iou_nms: 0.60
+  conf_eval: 0.001
+  report_metrics:
+    - mAP@0.5
+    - mAP@0.5:0.95
+    - per_class_AP
+    - precision_recall_f1
+    - confusion_matrix
+    - inference_latency_ms
+    - model_size_mb

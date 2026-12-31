@@ -1,0 +1,37 @@
+request_id,urbanpulse_category,language_type,source_type,urgency,predicted_urgency,actual_ord,pred_ord
+CDX_541,Street Light Failure,tanglish,synthetic_realistic,high,high,2,2
+CDX_542,Water Leakage,tanglish,synthetic_realistic,high,medium,2,1
+CDX_543,Drainage Problem,tanglish,real,high,medium,2,1
+CDX_548,Garbage Issue,tanglish,synthetic_realistic,high,medium,2,1
+CDX_549,Road Damage,tanglish,synthetic_realistic,high,high,2,2
+CDX_550,Street Light Failure,tanglish,synthetic,high,medium,2,1
+CDX_551,Water Leakage,tamil,synthetic_realistic,high,high,2,2
+CDX_553,Garbage Issue,tamil,synthetic_realistic,high,medium,2,1
+CDX_554,Road Damage,tamil,synthetic_realistic,high,high,2,2
+CDX_555,Street Light Failure,tamil,synthetic_realistic,high,high,2,2
+CDX_556,Water Leakage,tamil,synthetic,high,high,2,2
+CDX_557,Drainage Problem,tamil,synthetic_realistic,high,high,2,2
+CDX_561,Water Leakage,tamil,real,high,high,2,2
+CDX_563,Garbage Issue,tamil,synthetic_realistic,high,medium,2,1
+CDX_564,Road Damage,tamil,synthetic_realistic,high,high,2,2
+CDX_565,Street Light Failure,tamil,synthetic_realistic,medium,medium,1,1
+CDX_566,Water Leakage,tamil,synthetic_realistic,medium,high,1,2
+CDX_567,Drainage Problem,tamil,real,high,medium,2,1
+CDX_571,Water Leakage,tamil,synthetic_realistic,medium,high,1,2
+CDX_573,Garbage Issue,tamil,synthetic_realistic,high,high,2,2
+CDX_574,Road Damage,tamil,synthetic_realistic,high,high,2,2
+CDX_575,Street Light Failure,tamil,real,high,high,2,2
+CDX_576,Water Leakage,tamil,real,medium,high,1,2
+CDX_577,Drainage Problem,tamil,synthetic_realistic,high,high,2,2
+CDX_581,Water Leakage,tamil,synthetic_realistic,high,high,2,2
+CDX_583,Garbage Issue,tamil,synthetic_realistic,high,high,2,2
+CDX_584,Road Damage,tamil,synthetic_realistic,high,high,2,2
+CDX_585,Street Light Failure,tamil,synthetic_realistic,high,high,2,2
+CDX_586,Water Leakage,tamil,synthetic_realistic,high,high,2,2
+CDX_587,Drainage Problem,tamil,synthetic_realistic,high,medium,2,1
+CDX_591,Water Leakage,tamil,real,medium,high,1,2
+CDX_593,Garbage Issue,tamil,real,high,high,2,2
+CDX_594,Road Damage,tamil,synthetic_realistic,high,high,2,2
+CDX_595,Street Light Failure,tamil,synthetic_realistic,medium,medium,1,1
+CDX_596,Water Leakage,tamil,synthetic_realistic,medium,medium,1,1
+CDX_597,Drainage Problem,tamil,real,high,high,2,2

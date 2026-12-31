@@ -1,0 +1,326 @@
+{
+  "strategy": "Explicit binary indicator flags [m_text, m_image] fed into the modality gates + train-split mean-token imputation for the absent stream (avoids silent zero-vector masking).",
+  "evaluated_model": "gated_transformer (seed=42)",
+  "conditions": {
+    "clean_both": {
+      "accuracy": 0.8017,
+      "macro_precision": 0.7675,
+      "macro_recall": 0.7694,
+      "macro_f1": 0.7682,
+      "weighted_f1": 0.8023,
+      "confusion_matrix": [
+        [
+          22,
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          16,
+          6,
+          2
+        ],
+        [
+          1,
+          5,
+          102,
+          20
+        ],
+        [
+          3,
+          2,
+          26,
+          147
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.8148,
+          "recall": 0.8148,
+          "f1": 0.8148,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.64,
+          "recall": 0.64,
+          "f1": 0.64,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.7556,
+          "recall": 0.7969,
+          "f1": 0.7757,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.8596,
+          "recall": 0.8258,
+          "f1": 0.8424,
+          "support": 178
+        }
+      },
+      "inference_latency_ms_per_sample": 0.4164,
+      "last_batch_gate_stats": {
+        "mean_gate_text": 0.5769881010055542,
+        "mean_gate_image": 0.5448818802833557
+      }
+    },
+    "missing_image_mean_impute": {
+      "accuracy": 0.8017,
+      "macro_precision": 0.7675,
+      "macro_recall": 0.7694,
+      "macro_f1": 0.7682,
+      "weighted_f1": 0.8023,
+      "confusion_matrix": [
+        [
+          22,
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          16,
+          6,
+          2
+        ],
+        [
+          1,
+          5,
+          102,
+          20
+        ],
+        [
+          3,
+          2,
+          26,
+          147
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.8148,
+          "recall": 0.8148,
+          "f1": 0.8148,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.64,
+          "recall": 0.64,
+          "f1": 0.64,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.7556,
+          "recall": 0.7969,
+          "f1": 0.7757,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.8596,
+          "recall": 0.8258,
+          "f1": 0.8424,
+          "support": 178
+        }
+      },
+      "inference_latency_ms_per_sample": 0.3952,
+      "last_batch_gate_stats": {
+        "mean_gate_text": 0.5838147401809692,
+        "mean_gate_image": 0.5269570350646973
+      }
+    },
+    "missing_text_mean_impute": {
+      "accuracy": 0.3575,
+      "macro_precision": 0.0894,
+      "macro_recall": 0.25,
+      "macro_f1": 0.1317,
+      "weighted_f1": 0.1883,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          27,
+          0
+        ],
+        [
+          0,
+          0,
+          25,
+          0
+        ],
+        [
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          178,
+          0
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.3575,
+          "recall": 1.0,
+          "f1": 0.5267,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 178
+        }
+      },
+      "inference_latency_ms_per_sample": 0.3041,
+      "last_batch_gate_stats": {
+        "mean_gate_text": 0.5944642424583435,
+        "mean_gate_image": 0.5564369559288025
+      }
+    },
+    "noisy_text_40pct_drop": {
+      "accuracy": 0.6704,
+      "macro_precision": 0.6083,
+      "macro_recall": 0.6422,
+      "macro_f1": 0.6188,
+      "weighted_f1": 0.6719,
+      "confusion_matrix": [
+        [
+          15,
+          1,
+          7,
+          4
+        ],
+        [
+          1,
+          17,
+          5,
+          2
+        ],
+        [
+          4,
+          12,
+          75,
+          37
+        ],
+        [
+          5,
+          8,
+          32,
+          133
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.6,
+          "recall": 0.5556,
+          "f1": 0.5769,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.4474,
+          "recall": 0.68,
+          "f1": 0.5397,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.6303,
+          "recall": 0.5859,
+          "f1": 0.6073,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.7557,
+          "recall": 0.7472,
+          "f1": 0.7514,
+          "support": 178
+        }
+      },
+      "inference_latency_ms_per_sample": 0.385,
+      "last_batch_gate_stats": {
+        "mean_gate_text": 0.5775156021118164,
+        "mean_gate_image": 0.5459417104721069
+      }
+    },
+    "degraded_image_gauss_noise": {
+      "accuracy": 0.8017,
+      "macro_precision": 0.7675,
+      "macro_recall": 0.7694,
+      "macro_f1": 0.7682,
+      "weighted_f1": 0.8023,
+      "confusion_matrix": [
+        [
+          22,
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          16,
+          6,
+          2
+        ],
+        [
+          1,
+          5,
+          102,
+          20
+        ],
+        [
+          3,
+          2,
+          26,
+          147
+        ]
+      ],
+      "per_class": {
+        "highway": {
+          "precision": 0.8148,
+          "recall": 0.8148,
+          "f1": 0.8148,
+          "support": 27
+        },
+        "rural": {
+          "precision": 0.64,
+          "recall": 0.64,
+          "f1": 0.64,
+          "support": 25
+        },
+        "suburban": {
+          "precision": 0.7556,
+          "recall": 0.7969,
+          "f1": 0.7757,
+          "support": 128
+        },
+        "urban": {
+          "precision": 0.8596,
+          "recall": 0.8258,
+          "f1": 0.8424,
+          "support": 178
+        }
+      },
+      "inference_latency_ms_per_sample": 0.3676,
+      "last_batch_gate_stats": {
+        "mean_gate_text": 0.5772925019264221,
+        "mean_gate_image": 0.5449417233467102
+      }
+    }
+  }
+}
